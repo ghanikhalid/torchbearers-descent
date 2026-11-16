@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Torchbearer's Descent — Gate 1 Concept Pitch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000000;
+      --ink: #f4f4f8;
+      --gold: #ffd700;
+      --gold-2: #ffcc00;
+      --amber: #ff8800;
+      --hot: #ff5544;
+      --ok: #55ff55;
+      --mid: #888899;
+      --blue-0: #002899;
+      --blue-1: #000b3d;
+      --stone: #0a0a0f;
+      --visited: #1a3d86;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0;
+    }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      font-family: "VT323", "Silkscreen", "Courier New", monospace;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    button, input { font: inherit; color: inherit; }
+
+    ::selection { background: var(--gold-2); color: #000; }
+
+    .pixel {
+      font-family: "Press Start 2P", "Courier New", monospace;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: unset;
+      font-smooth: never;
+    }
+
+    .shell {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* ---------- Zelda dungeon subscreen HUD ---------- */
+    .hud {
+      display: grid;
+      grid-template-columns: minmax(200px, 280px) minmax(0, 1fr) minmax(240px, 320px);
+      gap: 16px;
+      align-items: center;
+      padding: 10px 16px 14px;
+      background: #000000;
+      border-bottom: 4px solid var(--mid);
+      box-shadow: inset 0 -4px 0 #ffffff;
+      z-index: 3;
+      user-select: none;
+    }
+
+    .hud-label {
+      margin: 0 0 8px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 8px;
+      line-height: 1.5;
+      color: #ffffff;
+      -webkit-font-smoothing: none;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 14px);
+      grid-template-rows: repeat(4, 14px);
+      gap: 2px;
+      width: max-content;
+      padding: 6px;
+      background: #000000;
+      box-shadow:
+        inset 0 0 0 2px #000000,
+        0 0 0 2px var(--mid),
+        0 0 0 4px #ffffff;
+    }
+
+    .room {
+      display: block;
+      width: 14px;
+      height: 14px;
+      padding: 0;
+      border: 0;
+      background: #0c0c12;
+      box-shadow: inset 0 0 0 2px #000000;
+    }
+
+    .room.wall { background: #050508; cursor: default; }
+
+    .room.path {
+      background: #12121a;
+      box-shadow: inset 0 0 0 2px #2a2a34;
+      cursor: pointer;
+    }
+
+    .room.seen {
+      background: var(--visited);
+      box-shadow: inset 0 0 0 2px #0a1a40, inset 3px 3px 0 #3a62b0;
+    }
+
+    .room.now {
+      animation: roomblink 0.55s steps(1, end) infinite;
+      cursor: pointer;
+    }
+
+    @keyframes roomblink {
+      0%, 49% { background: #55ff55; box-shadow: inset 0 0 0 2px #ffcc00; }
+      50%, 100% { background: #ffcc00; box-shadow: inset 0 0 0 2px #55ff55; }
+    }
+
+    .inv {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .counter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-family: "Press Start 2P", monospace;
+      font-size: 8px;
+      line-height: 1.45;
+      -webkit-font-smoothing: none;
+      white-space: nowrap;
+    }
+
+    .counter.turn { color: var(--gold-2); }
+
+    .motivation { text-align: right; }
+
+    .motivation .hud-label {
+      margin: 0 0 6px;
+      color: var(--gold-2);
+    }
+
+    .hearts {
+      display: flex;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .slide-no {
+      margin: 0;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      line-height: 1.4;
+      color: #ffffff;
+      -webkit-font-smoothing: none;
+    }
+
+    .slide-no span { color: var(--gold-2); }
+
+    #room-label {
+      display: inline-block;
+      margin: 0 0 6px;
+      padding: 4px 6px 3px;
+      color: #000000;
+      animation: roomblink 0.55s steps(1, end) infinite;
+    }
+
+    .fuel-wrap { display: flex; flex-direction: column; gap: 4px; }
+
+    .fuel-pips { display: flex; gap: 2px; }
+
+    .fuel-pips i {
+      display: block;
+      width: 10px;
+      height: 8px;
+      background: #1a1208;
+      box-shadow: inset 0 0 0 1px #000000;
+    }
+
+    .fuel-pips i.on { background: #ff8800; }
+    .fuel-pips i.low { background: #ff5544; }
+
+    .exit-badge {
+      display: none;
+      margin: 8px 0 0;
+      padding: 6px 6px 5px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 8px;
+      line-height: 1.45;
+      color: #ffcc00;
+      background: #3a0808;
+      -webkit-font-smoothing: none;
+      box-shadow: inset 0 0 0 2px #000000, 0 0 0 2px #ff5544;
+    }
+
+    .exit-badge.show {
+      display: inline-block;
+      animation: exitflash 0.45s steps(1, end) infinite;
+    }
+
+    @keyframes exitflash {
+      0%, 49% { color: #ffcc00; background: #3a0808; box-shadow: inset 0 0 0 2px #000, 0 0 0 2px #ff5544; }
+      50%, 100% { color: #ff5544; background: #2a2200; box-shadow: inset 0 0 0 2px #000, 0 0 0 2px #ffcc00; }
+    }
+
+    .bound-banner {
+      margin: 0 8px 6px;
+      padding: 8px 8px 6px;
+      text-align: center;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      line-height: 1.55;
+      color: #ffcc00;
+      background: #140206;
+      -webkit-font-smoothing: none;
+      box-shadow: inset 0 0 0 2px #000000, 0 0 0 2px #ff5544, 0 0 0 4px #000000;
+    }
+
+    .bound-sub {
+      margin: 0 8px 8px;
+      text-align: center;
+      font-family: "VT323", monospace;
+      font-size: 22px;
+      line-height: 1.15;
+      color: #ff5544;
+    }
+
+    .flow-strip { display: block; width: 100%; height: auto; margin: 0 0 4px; }
+
+    .sys {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 78px minmax(0, 1.15fr);
+      grid-template-rows: auto auto;
+      gap: 6px 8px;
+      align-items: stretch;
+    }
+
+    .n1 { grid-column: 1; grid-row: 1; }
+    .n2 { grid-column: 2; grid-row: 1; }
+    .nbar { grid-column: 3; grid-row: 1 / span 2; }
+    .n3 { grid-column: 4; grid-row: 1; }
+    .n5 { grid-column: 1 / span 2; grid-row: 2; }
+    .n4 { grid-column: 4; grid-row: 2; }
+
+    .sys .win { margin: 14px 4px 4px; padding: 26px 10px 8px; height: auto; }
+    .sys .prose, .scope .prose, .compare .prose { font-size: 22px; line-height: 1.18; }
+
+    .barrier-col {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: center;
+      gap: 4px;
+      min-height: 100%;
+    }
+
+    .barrier-svg { width: 14px; height: 100%; display: block; }
+
+    .barrier-tag {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      align-self: center;
+      margin: 0;
+      font-family: "Press Start 2P", monospace;
+      font-size: 7px;
+      line-height: 1.45;
+      color: #ff5544;
+      -webkit-font-smoothing: none;
+    }
+
+    .acts { list-style: none; margin: 0; padding: 0; }
+    .acts li {
+      margin: 0 0 2px;
+      font-family: "VT323", monospace;
+      font-size: 22px;
+      line-height: 1.15;
+      color: #f4f4f8;
+    }
+
+    .split-scope, .compare-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      align-items: start;
+    }
+
+    .stack .win, .compare .win { margin: 14px 6px 4px; }
+
+    .pixbadge, .lv {
+      display: inline-block;
+      margin: 0 0 6px;
+      padding: 4px 6px 3px;
+      background: #000000;
+      font-family: "Press Start 2P", monospace;
+      font-size: 8px;
+      line-height: 1.45;
+      -webkit-font-smoothing: none;
+    }
+
+    .pixbadge.ok, .lv.low { color: #55ff55; box-shadow: inset 0 0 0 2px #000, 0 0 0 2px #55ff55; }
+    .pixbadge.hot, .lv.high { color: #ff5544; box-shadow: inset 0 0 0 2px #000, 0 0 0 2px #ff5544; }
+    .pixbadge.amber, .lv.med { color: #ffcc00; box-shadow: inset 0 0 0 2px #000, 0 0 0 2px #ffcc00; }
+
+    .gauge-label {
+      margin: 0 0 6px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      line-height: 1.5;
+      color: #ffcc00;
+      -webkit-font-smoothing: none;
+    }
+
+    .meter { display: flex; gap: 3px; margin: 0 0 8px; }
+    .meter i {
+      display: block;
+      width: 18px;
+      height: 14px;
+      background: #101018;
+      box-shadow: inset 0 0 0 2px #000;
+    }
+    .meter i.on { background: #ffcc00; }
+    .meter i.hot { background: #ff5544; }
+    .meter i.cap { background: #3a1014; box-shadow: inset 0 0 0 2px #ff5544; }
+
+    .matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "VT323", monospace;
+      font-size: 22px;
+      line-height: 1.15;
+    }
+
+    .matrix th {
+      padding: 0 8px 8px;
+      text-align: left;
+      font-family: "Press Start 2P", monospace;
+      font-size: 8px;
+      line-height: 1.45;
+      color: #ffcc00;
+      -webkit-font-smoothing: none;
+    }
+
+    .matrix td {
+      padding: 7px 8px;
+      vertical-align: top;
+      color: #f4f4f8;
+      border-top: 2px solid #000000;
+      background: #001448;
+    }
+
+    .matrix tr:nth-child(even) td { background: #000b30; }
+    .matrix td.dimcol {
+      width: 22%;
+      font-family: "Silkscreen", monospace;
+      font-size: 16px;
+      color: #ffffff;
+    }
+    .matrix td.lvcol { width: 14%; }
+
+    .win.loss {
+      background: #140206;
+      box-shadow:
+        inset 0 0 0 4px #000000,
+        0 0 0 4px #ff5544,
+        0 0 0 8px #ffcc00;
+    }
+
+    .win.alert {
+      background: #140206;
+      animation: alertflash 0.6s steps(1, end) infinite;
+    }
+
+    @keyframes alertflash {
+      0%, 49% {
+        box-shadow: inset 0 0 0 4px #000000, 0 0 0 4px #ff5544, 0 0 0 8px #ffcc00;
+      }
+      50%, 100% {
+        box-shadow: inset 0 0 0 4px #000000, 0 0 0 4px #ffcc00, 0 0 0 8px #ff5544;
+      }
+    }
+
+    .ab-graphic {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .tile.ember { background: #ff8800; color: #000000; }
+    .tile.safe { background: #102010; color: #55ff55; }
+
+    .icon { display: block; flex: none; }
+    .halo { opacity: 0.35; animation: flicker 0.42s steps(2, end) infinite; }
+    .flame-a, .flame-b { animation: frame 0.36s steps(1, end) infinite; }
+    .flame-b { animation-delay: -0.18s; }
+
+    @keyframes frame {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes flicker {
+      0% { opacity: 0.2; }
+      40% { opacity: 0.85; }
+      55% { opacity: 0.15; }
+      100% { opacity: 0.65; }
+    }
+
+    /* ---------- Stage ---------- */
+    .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .slide {
+      display: none;
+      height: 100%;
+      overflow: auto;
+      padding: 14px 18px 22px;
+    }
+
+    .slide.is-active { display: block; }
+
+    .slide-title {
+      margin: 4px 8px 10px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #ffffff;
+      -webkit-font-smoothing: none;
+    }
+
+    .gold { color: var(--gold); }
+    .hot { color: var(--hot); }
+    .ok { color: var(--ok); }
+    .dim { color: var(--mid); }
+
+    .badge {
+      display: inline-block;
+      margin: 2px 8px 8px;
+      padding: 8px 10px 6px;
+      background: #000000;
+      color: #ffffff;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      line-height: 1.5;
+      -webkit-font-smoothing: none;
+      box-shadow:
+        inset 0 0 0 2px #000000,
+        0 0 0 2px var(--mid),
+        0 0 0 4px var(--gold-2);
+    }
+
+    .main-title {
+      margin: 6px 8px 0;
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(16px, 2.2vw, 28px);
+      line-height: 1.55;
+      color: var(--gold-2);
+      -webkit-font-smoothing: none;
+      text-shadow: 4px 4px 0 #3a1800;
+    }
+
+    .title-rule {
+      width: 180px;
+      height: 4px;
+      margin: 10px 8px;
+      background: var(--gold-2);
+      box-shadow: 0 4px 0 #ffffff;
+    }
+
+    .subtitle {
+      margin: 0 8px 8px;
+      font-family: "VT323", monospace;
+      font-size: 26px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .crypt-frame {
+      width: min(1040px, calc(100% - 8px));
+      margin: 6px auto 12px;
+      background: #000000;
+      line-height: 0;
+      box-shadow:
+        inset 0 0 0 4px #000000,
+        0 0 0 4px var(--mid),
+        0 0 0 8px #ffffff;
+    }
+
+    .crypt-frame svg { display: block; width: 100%; height: auto; }
+
+    .waves { animation: ping 0.7s steps(2, end) infinite; }
+    @keyframes ping {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* ---------- FF1 dialog windows ---------- */
+    .win {
+      position: relative;
+      margin: 16px 10px 8px;
+      padding: 28px 16px 14px;
+      background: linear-gradient(180deg, #002899 0%, #000b3d 100%);
+      color: var(--ink);
+      box-shadow:
+        inset 0 0 0 4px #000000,
+        0 0 0 4px var(--mid),
+        0 0 0 8px #ffffff;
+    }
+
+    .win.stone { background: #0a0a0f; }
+
+    .win.winner {
+      box-shadow:
+        inset 0 0 0 4px #000000,
+        0 0 0 4px var(--gold-2),
+        0 0 0 8px #ffffff;
+    }
+
+    .plaque {
+      position: absolute;
+      top: -14px;
+      left: 14px;
+      max-width: calc(100% - 28px);
+      margin: 0;
+      padding: 5px 8px 4px;
+      background: #000000;
+      color: var(--gold-2);
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      line-height: 1.5;
+      -webkit-font-smoothing: none;
+      box-shadow:
+        inset 0 0 0 2px #000000,
+        0 0 0 2px var(--mid),
+        0 0 0 4px #ffffff;
+    }
+
+    .plaque.white { color: #ffffff; }
+
+    .prose {
+      margin: 0 0 8px;
+      font-family: "VT323", monospace;
+      font-size: 24px;
+      line-height: 1.22;
+      color: var(--ink);
+    }
+
+    .prose:last-child { margin-bottom: 0; }
+
+    .k {
+      display: block;
+      margin-bottom: 2px;
+      font-family: "Silkscreen", monospace;
+      font-size: 16px;
+      line-height: 1.35;
+      color: var(--gold-2);
+    }
+
+    .line {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin: 0 0 10px;
+      min-width: 0;
+    }
+
+    .line .prose,
+    .phase-body > div { min-width: 0; flex: 1; }
+
+    .line:last-child { margin-bottom: 0; }
+
+    .hand {
+      flex: none;
+      margin-top: 2px;
+      animation: tap 0.7s steps(2, end) infinite;
+    }
+
+    @keyframes tap {
+      0%, 49% { transform: translateX(0); }
+      50%, 100% { transform: translateX(4px); }
+    }
+
+    .cols-2, .cols-3 {
+      display: grid;
+      gap: 22px 18px;
+      align-items: stretch;
+    }
+
+    .cols-2 { grid-template-columns: 1fr 1fr; }
+    .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .cols-2 .win, .cols-3 .win { margin: 16px 8px 4px; height: calc(100% - 20px); }
+
+    .row-label {
+      margin: 16px 8px 0;
+      font-family: "Press Start 2P", monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--gold-2);
+      -webkit-font-smoothing: none;
+    }
+
+    .sheet { margin: 0; }
+    .sheet dt {
+      margin: 8px 0 2px;
+      font-family: "Silkscreen", monospace;
+      font-size: 15px;
+      line-height: 1.35;
+      color: var(--gold-2);
+    }
+    .sheet dt:first-child { margin-top: 0; }
+    .sheet dd {
+      margin: 0;
+      font-family: "VT323", monospace;
+      font-size: 22px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .cart-tab {
+      margin: 0 0 10px;
+      padding: 6px 8px 5px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 8px;
+      line-height: 1.55;
+      color: #ffffff;
+      -webkit-font-smoothing: none;
+      box-shadow: inset 0 0 0 2px #000000;
+    }
+
+    .cart-tab.red { background: #8d1d2c; }
+    .cart-tab.olive { background: #3d4a22; }
+    .cart-tab.amber { background: #8a4b00; color: #ffcc00; }
+
+    .stamp {
+      position: static;
+      float: right;
+      margin: 0 0 8px 12px;
+      padding: 5px 6px 4px;
+      background: #000000;
+      color: var(--hot);
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      line-height: 1.45;
+      -webkit-font-smoothing: none;
+      transform: rotate(-6deg);
+      transform-origin: right center;
+      box-shadow:
+        inset 0 0 0 2px #000000,
+        0 0 0 3px var(--hot);
+    }
+
+    .stamp.win-stamp {
+      color: var(--gold-2);
+      box-shadow:
+        inset 0 0 0 2px #000000,
+        0 0 0 3px var(--gold-2);
+    }
+
+    .subhead {
+      margin: 0 0 6px;
+      font-family: "Silkscreen", monospace;
+      font-size: 18px;
+      line-height: 1.35;
+      color: var(--gold);
+    }
+
+    .win .prose { clear: both; }
+
+    /* Dungeon snapshot tiles */
+    .dungeon-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin-top: 12px;
+      overflow-x: auto;
+    }
+
+    .zone { flex: 0 0 auto; }
+    .tiles { display: flex; gap: 4px; }
+
+    .tile {
+      width: 72px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      background: #14141c;
+      color: var(--ink);
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      line-height: 1.3;
+      text-align: center;
+      box-shadow: inset 0 0 0 4px #000000, 0 0 0 2px var(--mid);
+    }
+
+    .tile.cleared { background: #1c1c28; }
+    .tile.feet {
+      color: #000;
+      animation: dangerblink 0.55s steps(1, end) infinite;
+    }
+    .tile.door { background: #4a2a14; color: #f4f4f8; }
+    .tile.spike { background: #2a2a32; color: var(--gold-2); }
+    .tile.player {
+      background: #102010;
+      color: var(--ok);
+      font-size: 16px;
+    }
+    .tile.unlit { background: #000000; color: var(--mid); }
+
+    @keyframes dangerblink {
+      0%, 49% { background: #ff5544; color: #000000; }
+      50%, 100% { background: #2a0808; color: #ff5544; }
+    }
+
+    .cap {
+      margin: 6px 0 0;
+      max-width: 160px;
+      font-family: "Silkscreen", monospace;
+      font-size: 14px;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .zone-arrow {
+      align-self: center;
+      margin-top: -28px;
+      flex: none;
+    }
+
+    /* Core loop */
+    .cycle {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+      grid-template-rows: auto 44px auto;
+      gap: 6px 8px;
+      margin: 0 4px;
+    }
+
+    .p1 { grid-column: 1; grid-row: 1; }
+    .p2 { grid-column: 3; grid-row: 1; }
+    .p3 { grid-column: 3; grid-row: 3; }
+    .p4 { grid-column: 1; grid-row: 3; }
+    .ar { grid-column: 2; grid-row: 1; }
+    .ad { grid-column: 3; grid-row: 2; }
+    .al { grid-column: 2; grid-row: 3; }
+    .au { grid-column: 1; grid-row: 2; }
+    .hub { grid-column: 2; grid-row: 2; }
+
+    .cycle .win { margin: 14px 4px 4px; height: calc(100% - 18px); }
+
+    .arrow-slot, .hub {
+      display: grid;
+      place-items: center;
+    }
+
+    .phase-body {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .g3 {
+      display: grid;
+      grid-template-columns: repeat(3, 22px);
+      grid-template-rows: repeat(3, 22px);
+      gap: 2px;
+      flex: none;
+      padding: 4px;
+      background: #000000;
+      box-shadow:
+        inset 0 0 0 2px #000000,
+        0 0 0 2px var(--mid),
+        0 0 0 4px #ffffff;
+    }
+
+    .g3 .c {
+      display: grid;
+      place-items: center;
+      background: #14141c;
+      color: var(--ink);
+      font-family: "Press Start 2P", monospace;
+      font-size: 8px;
+    }
+
+    .g3 .c.at { background: #102010; color: var(--ok); }
+    .g3 .c.torch { background: var(--amber); }
+    .g3 .c.ember { background: #ff5544; }
+    .g3 .c.feet { color: var(--hot); background: #2a0808; }
+    .g3 .c.dark { background: #000000; color: var(--mid); }
+    .g3 .c.door { background: #4a2a14; }
+    .g3 .c.fuel { background: #3a2208; color: var(--gold-2); }
+
+    .choices { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .choice {
+      margin: 0;
+      font-family: "Press Start 2P", monospace;
+      font-size: 8px;
+      line-height: 1.5;
+      -webkit-font-smoothing: none;
+    }
+
+    .choice .hand { width: 22px; height: 22px; margin-top: 0; vertical-align: -6px; }
+
+    .hub-mark {
+      font-family: "Press Start 2P", monospace;
+      font-size: 7px;
+      color: var(--gold-2);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* ---------- Notes drawer ---------- */
+    .notes {
+      display: none;
+      max-height: 30vh;
+      overflow: auto;
+      padding: 10px 16px 12px;
+      background: #000000;
+      border-top: 4px solid var(--ok);
+      box-shadow: inset 0 4px 0 #0a3a0a;
+      z-index: 3;
+    }
+
+    .notes.open { display: block; }
+
+    .notes h2 {
+      margin: 0 0 8px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--ok);
+      -webkit-font-smoothing: none;
+    }
+
+    .notes p {
+      margin: 0;
+      font-family: "VT323", monospace;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #d8ffd8;
+    }
+
+    .notes p::after {
+      content: "";
+      display: inline-block;
+      width: 12px;
+      height: 16px;
+      margin-left: 6px;
+      background: var(--ok);
+      vertical-align: -2px;
+      animation: blink 0.9s steps(1, end) infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* ---------- Controls ---------- */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px 12px;
+      background: #000000;
+      border-top: 4px solid #ffffff;
+      box-shadow: inset 0 4px 0 var(--mid);
+      z-index: 3;
+      user-select: none;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .btn {
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      line-height: 1.45;
+      color: #ffffff;
+      background: var(--blue-1);
+      border: 0;
+      padding: 10px 10px 8px;
+      cursor: pointer;
+      -webkit-font-smoothing: none;
+      box-shadow:
+        inset 0 0 0 2px #000000,
+        0 0 0 2px var(--mid),
+        0 0 0 4px #ffffff;
+    }
+
+    .btn.on { color: var(--gold-2); background: var(--blue-0); }
+
+    .btn:active:not(:disabled) { transform: translate(2px, 2px); }
+
+    .btn:disabled {
+      color: #555566;
+      background: #0a0a10;
+      cursor: default;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--gold-2);
+      outline-offset: 4px;
+    }
+
+    .hint {
+      font-family: "Press Start 2P", monospace;
+      font-size: 8px;
+      line-height: 1.5;
+      color: var(--mid);
+      -webkit-font-smoothing: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Scanlines. Hard 1px stripes, no glow. */
+    .scanlines {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    body.crt-on .scanlines { display: block; }
+
+    @media (max-height: 820px) {
+      .crypt-frame { width: min(760px, calc(100% - 8px)); }
+      .main-title { font-size: 18px; }
+      .subtitle { font-size: 22px; }
+    }
+
+    @media (max-width: 980px) {
+      .hud { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .motivation, .hearts { text-align: center; justify-content: center; }
+      .inv { flex-wrap: wrap; }
+      .cols-2, .cols-3, .sys, .split-scope, .compare-top { grid-template-columns: 1fr; }
+      .n1, .n2, .nbar, .n3, .n4, .n5 { grid-column: auto; grid-row: auto; }
+      .barrier-tag { writing-mode: horizontal-tb; transform: none; }
+      .cycle {
+        display: flex;
+        flex-direction: column;
+      }
+      .hint { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .room.now, .hand, .halo, .flame-a, .flame-b, .waves, .tile.feet, .notes p::after,
+      #room-label, .exit-badge, .win.alert {
+        animation: none;
+      }
+    }
+
+    @media print {
+      @page { size: landscape; margin: 0.4in; }
+
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      .scanlines, .hud, .controls, .notes, .sr-only { display: none !important; }
+
+      html, body, .shell, .stage {
+        height: auto;
+        overflow: visible;
+        background: #000000;
+      }
+
+      .shell { display: block; }
+
+      .slide {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+
+      .hand, .room.now, .tile.feet, .waves, #room-label, .exit-badge, .win.alert { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="crt-on">
+  <div class="scanlines" aria-hidden="true"></div>
+  <p id="live" class="sr-only" aria-live="polite"></p>
+
+  <div class="shell">
+    <header class="hud">
+      <div class="map-block">
+        <p class="hud-label">LEVEL-1: G1 REVIEW</p>
+        <p class="hud-label" id="room-label">ROOM 01</p>
+        <div id="minimap" class="map-grid" role="navigation" aria-label="Slide minimap"></div>
+      </div>
+      <div class="inv" id="inv"></div>
+      <div class="motivation">
+        <p class="hud-label">- MOTIVATION / CHALLENGE -</p>
+        <div class="hearts" id="hearts" aria-hidden="true"></div>
+        <p class="slide-no">SLIDE <span id="slide-no">01</span> / 10</p>
+        <p id="exit-badge" class="exit-badge">GATE-1 EXIT STAIRS REACHED</p>
+      </div>
+    </header>
+
+    <main class="stage" id="stage"></main>
+
+    <section id="notes" class="notes" aria-hidden="true">
+      <h2 id="notes-title">[ SPEAKER SCRIPT ]</h2>
+      <p id="notes-body"></p>
+    </section>
+
+    <footer class="controls">
+      <div class="btn-row">
+        <button type="button" class="btn" id="btn-prev">[ &lt; PREV ]</button>
+        <button type="button" class="btn" id="btn-next">[ NEXT &gt; ]</button>
+        <button type="button" class="btn" id="btn-notes" aria-pressed="false">[ N: NOTES ]</button>
+        <button type="button" class="btn on" id="btn-crt" aria-pressed="true">[ S: CRT ]</button>
+        <button type="button" class="btn" id="btn-sfx" aria-pressed="false">[ M: SFX ]</button>
+      </div>
+      <p class="hint">ARROWS / SPACE</p>
+    </footer>
+  </div>
+
+  <script>
+    function hand() {
+      return `<svg class="hand" viewBox="0 0 16 16" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="11" y="1" width="3" height="2" fill="#ffffff"/>
+        <rect x="10" y="3" width="5" height="2" fill="#ffffff"/>
+        <rect x="11" y="5" width="3" height="2" fill="#d8d8e4"/>
+        <rect x="1" y="6" width="3" height="2" fill="#ffffff"/>
+        <rect x="4" y="5" width="3" height="3" fill="#ffffff"/>
+        <rect x="7" y="6" width="3" height="2" fill="#ffffff"/>
+        <rect x="0" y="8" width="12" height="3" fill="#ffffff"/>
+        <rect x="1" y="11" width="10" height="2" fill="#d8d8e4"/>
+        <rect x="2" y="13" width="8" height="2" fill="#888899"/>
+        <rect x="10" y="7" width="2" height="2" fill="#ffffff"/>
+      </svg>`;
+    }
+
+    function iconTorch() {
+      return `<svg class="icon torch-icon" viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true">
+        <g class="halo">
+          <rect x="3" y="1" width="2" height="2" fill="#ff8800"/>
+          <rect x="11" y="1" width="2" height="2" fill="#ffcc00"/>
+          <rect x="2" y="3" width="2" height="2" fill="#ff8800"/>
+          <rect x="12" y="3" width="2" height="2" fill="#ff8800"/>
+        </g>
+        <g class="flame-a">
+          <rect x="6" y="0" width="4" height="2" fill="#ffcc00"/>
+          <rect x="5" y="2" width="6" height="2" fill="#ff8800"/>
+          <rect x="7" y="4" width="3" height="2" fill="#fff1a8"/>
+        </g>
+        <g class="flame-b">
+          <rect x="7" y="0" width="3" height="2" fill="#fff1a8"/>
+          <rect x="6" y="2" width="5" height="2" fill="#ff8800"/>
+          <rect x="8" y="4" width="2" height="2" fill="#ffcc00"/>
+        </g>
+        <rect x="7" y="6" width="2" height="2" fill="#c8c8d0"/>
+        <rect x="7" y="8" width="2" height="5" fill="#6b3e1c"/>
+        <rect x="6" y="13" width="4" height="2" fill="#3a2414"/>
+      </svg>`;
+    }
+
+    function iconSpike() {
+      return `<svg class="icon" viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="0" y="7" width="3" height="2" fill="#ffffff"/>
+        <rect x="3" y="6" width="3" height="4" fill="#e4e4ee"/>
+        <rect x="6" y="5" width="2" height="6" fill="#9aa0aa"/>
+        <rect x="8" y="6" width="5" height="4" fill="#6a7080"/>
+        <rect x="13" y="5" width="2" height="6" fill="#5a3a22"/>
+        <rect x="12" y="4" width="2" height="2" fill="#3a2414"/>
+        <rect x="12" y="10" width="2" height="2" fill="#3a2414"/>
+      </svg>`;
+    }
+
+    function iconHeart() {
+      return `<svg class="icon" viewBox="0 0 16 14" width="28" height="24" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="4" height="2" fill="#ff4455"/>
+        <rect x="8" y="1" width="4" height="2" fill="#ff4455"/>
+        <rect x="0" y="3" width="6" height="2" fill="#ff3344"/>
+        <rect x="7" y="3" width="6" height="2" fill="#ff3344"/>
+        <rect x="2" y="1" width="2" height="1" fill="#ffd0d4"/>
+        <rect x="1" y="5" width="11" height="2" fill="#e02030"/>
+        <rect x="3" y="7" width="7" height="2" fill="#e02030"/>
+        <rect x="5" y="9" width="3" height="2" fill="#c01020"/>
+        <rect x="0" y="0" width="1" height="1" fill="#000"/>
+      </svg>`;
+    }
+
+    function arrow(dir) {
+      const paths = {
+        right: `<rect x="0" y="6" width="8" height="4" fill="#ffcc00"/><rect x="8" y="4" width="4" height="8" fill="#ffcc00"/><rect x="12" y="6" width="4" height="4" fill="#ffffff"/>`,
+        left: `<rect x="8" y="6" width="8" height="4" fill="#ffcc00"/><rect x="4" y="4" width="4" height="8" fill="#ffcc00"/><rect x="0" y="6" width="4" height="4" fill="#ffffff"/>`,
+        down: `<rect x="6" y="0" width="4" height="8" fill="#ffcc00"/><rect x="4" y="8" width="8" height="4" fill="#ffcc00"/><rect x="6" y="12" width="4" height="4" fill="#ffffff"/>`,
+        up: `<rect x="6" y="8" width="4" height="8" fill="#ffcc00"/><rect x="4" y="4" width="8" height="4" fill="#ffcc00"/><rect x="6" y="0" width="4" height="4" fill="#ffffff"/>`
+      };
+      return `<svg class="arrow" viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true">${paths[dir]}</svg>`;
+    }
+
+    function grid3(cells) {
+      return `<div class="g3" aria-hidden="true">${cells.map((c) => {
+        const cls = c.cls ? ` ${c.cls}` : "";
+        return `<span class="c${cls}">${c.t || ""}</span>`;
+      }).join("")}</div>`;
+    }
+
+    function cryptScene() {
+      return `<div class="crypt-frame"><svg class="crypt" viewBox="0 0 640 200" shape-rendering="crispEdges" role="img" aria-label="Pitch-black crypt corridor. An iron-spiked wooden door stands on the left, a torch burns on a stone tile in the center, and red sound-wave rings close in from the dark on the right.">
+        <rect width="640" height="200" fill="#000000"/>
+        <!-- ceiling stones -->
+        <g fill="#16161e">
+          <rect x="0" y="0" width="48" height="16"/><rect x="52" y="0" width="40" height="16"/><rect x="96" y="0" width="56" height="16"/>
+          <rect x="156" y="0" width="44" height="16"/><rect x="204" y="0" width="60" height="16"/><rect x="268" y="0" width="36" height="16"/>
+          <rect x="308" y="0" width="52" height="16"/><rect x="364" y="0" width="40" height="16"/><rect x="408" y="0" width="64" height="16"/>
+          <rect x="476" y="0" width="48" height="16"/><rect x="528" y="0" width="56" height="16"/><rect x="588" y="0" width="52" height="16"/>
+        </g>
+        <g fill="#22222c">
+          <rect x="8" y="16" width="36" height="12"/><rect x="48" y="16" width="44" height="12"/><rect x="100" y="16" width="28" height="12"/>
+          <rect x="200" y="16" width="40" height="12"/><rect x="360" y="16" width="32" height="12"/><rect x="520" y="16" width="40" height="12"/>
+        </g>
+        <!-- arch piers -->
+        <rect x="132" y="36" width="40" height="120" fill="#2a2a34"/>
+        <rect x="132" y="36" width="8" height="120" fill="#6e6e7c"/>
+        <rect x="164" y="36" width="8" height="120" fill="#101014"/>
+        <rect x="452" y="36" width="40" height="120" fill="#2a2a34"/>
+        <rect x="452" y="36" width="8" height="120" fill="#6e6e7c"/>
+        <rect x="484" y="36" width="8" height="120" fill="#101014"/>
+        <!-- stepped arch -->
+        <rect x="156" y="56" width="312" height="16" fill="#3a3a46"/>
+        <rect x="180" y="44" width="264" height="14" fill="#4a4a58"/>
+        <rect x="212" y="32" width="200" height="14" fill="#5c5c6c"/>
+        <rect x="252" y="20" width="120" height="14" fill="#7a7a8a"/>
+        <rect x="300" y="12" width="28" height="22" fill="#d8d8e4"/>
+        <rect x="308" y="12" width="8" height="22" fill="#ffffff"/>
+        <!-- mortar cracks -->
+        <rect x="210" y="58" width="2" height="14" fill="#000"/>
+        <rect x="400" y="46" width="2" height="12" fill="#000"/>
+        <rect x="280" y="34" width="2" height="12" fill="#000"/>
+        <!-- wooden door -->
+        <rect x="28" y="78" width="8" height="78" fill="#1a1a20"/>
+        <rect x="36" y="78" width="88" height="78" fill="#3a2414"/>
+        <rect x="40" y="78" width="16" height="78" fill="#6b3e1c"/>
+        <rect x="60" y="78" width="16" height="78" fill="#7a4420"/>
+        <rect x="80" y="78" width="16" height="78" fill="#5a3218"/>
+        <rect x="100" y="78" width="16" height="78" fill="#6b3e1c"/>
+        <rect x="36" y="96" width="88" height="6" fill="#b0b6c0"/>
+        <rect x="36" y="128" width="88" height="6" fill="#8a909c"/>
+        <rect x="36" y="98" width="88" height="2" fill="#ffffff"/>
+        <rect x="70" y="108" width="6" height="8" fill="#d0d0d8"/>
+        <!-- iron spikes -->
+        <rect x="124" y="90" width="10" height="8" fill="#9aa0aa"/>
+        <rect x="134" y="92" width="10" height="4" fill="#d8d8e4"/>
+        <rect x="144" y="93" width="8" height="2" fill="#ffffff"/>
+        <rect x="124" y="112" width="10" height="8" fill="#9aa0aa"/>
+        <rect x="134" y="114" width="12" height="4" fill="#d8d8e4"/>
+        <rect x="146" y="115" width="8" height="2" fill="#ffffff"/>
+        <rect x="124" y="134" width="10" height="8" fill="#9aa0aa"/>
+        <rect x="134" y="136" width="10" height="4" fill="#d8d8e4"/>
+        <rect x="144" y="137" width="6" height="2" fill="#ffffff"/>
+        <!-- floor -->
+        <g>
+          <rect x="0" y="156" width="40" height="22" fill="#14141c"/>
+          <rect x="42" y="156" width="40" height="22" fill="#1c1c26"/>
+          <rect x="84" y="156" width="40" height="22" fill="#14141c"/>
+          <rect x="126" y="156" width="40" height="22" fill="#1c1c26"/>
+          <rect x="168" y="156" width="40" height="22" fill="#14141c"/>
+          <rect x="210" y="156" width="40" height="22" fill="#24180e"/>
+          <rect x="252" y="156" width="40" height="22" fill="#3a2410"/>
+          <rect x="294" y="156" width="44" height="22" fill="#5a3814"/>
+          <rect x="340" y="156" width="40" height="22" fill="#3a2410"/>
+          <rect x="382" y="156" width="40" height="22" fill="#1a140e"/>
+          <rect x="424" y="156" width="40" height="22" fill="#0c0c10"/>
+          <rect x="466" y="156" width="40" height="22" fill="#08080c"/>
+          <rect x="508" y="156" width="40" height="22" fill="#050508"/>
+          <rect x="550" y="156" width="40" height="22" fill="#000000"/>
+          <rect x="592" y="156" width="48" height="22" fill="#000000"/>
+          <rect x="0" y="180" width="640" height="20" fill="#0a0a10"/>
+          <rect x="0" y="180" width="40" height="4" fill="#000"/>
+          <rect x="80" y="180" width="40" height="4" fill="#000"/>
+          <rect x="160" y="180" width="40" height="4" fill="#000"/>
+          <rect x="294" y="180" width="44" height="4" fill="#ffcc00" opacity="0.35"/>
+        </g>
+        <!-- torch -->
+        <g>
+          <g class="halo">
+            <rect x="296" y="100" width="8" height="8" fill="#ff8800"/>
+            <rect x="328" y="108" width="8" height="8" fill="#ffcc00"/>
+            <rect x="290" y="122" width="6" height="6" fill="#ff8800"/>
+            <rect x="336" y="126" width="6" height="6" fill="#ff8800"/>
+            <rect x="314" y="96" width="4" height="4" fill="#fff1a8"/>
+            <rect x="308" y="132" width="4" height="4" fill="#ffcc00"/>
+          </g>
+          <g class="flame-a">
+            <rect x="310" y="108" width="12" height="8" fill="#fff1a8"/>
+            <rect x="304" y="116" width="24" height="10" fill="#ffcc00"/>
+            <rect x="308" y="126" width="16" height="8" fill="#ff8800"/>
+          </g>
+          <g class="flame-b">
+            <rect x="314" y="104" width="8" height="10" fill="#fff1a8"/>
+            <rect x="306" y="114" width="22" height="10" fill="#ff8800"/>
+            <rect x="312" y="124" width="12" height="8" fill="#ffcc00"/>
+          </g>
+          <rect x="312" y="134" width="10" height="6" fill="#c8c8d0"/>
+          <rect x="314" y="140" width="6" height="16" fill="#5a3a22"/>
+          <rect x="308" y="154" width="18" height="6" fill="#3a2414"/>
+        </g>
+        <!-- acoustic rings from the right dark -->
+        <g class="waves">
+          <g fill="#ff5544">
+            <rect x="500" y="78" width="8" height="8"/>
+            <rect x="492" y="86" width="8" height="8"/>
+            <rect x="488" y="94" width="8" height="20"/>
+            <rect x="492" y="114" width="8" height="8"/>
+            <rect x="500" y="122" width="8" height="8"/>
+            <rect x="516" y="72" width="8" height="8"/>
+            <rect x="508" y="80" width="8" height="8"/>
+            <rect x="504" y="88" width="8" height="28"/>
+            <rect x="508" y="116" width="8" height="8"/>
+            <rect x="516" y="124" width="8" height="8"/>
+          </g>
+          <g fill="#ff2200">
+            <rect x="548" y="64" width="8" height="8"/>
+            <rect x="540" y="72" width="8" height="8"/>
+            <rect x="534" y="80" width="8" height="10"/>
+            <rect x="530" y="90" width="8" height="28"/>
+            <rect x="534" y="118" width="8" height="10"/>
+            <rect x="540" y="128" width="8" height="8"/>
+            <rect x="548" y="136" width="8" height="8"/>
+            <rect x="566" y="56" width="8" height="8"/>
+            <rect x="558" y="64" width="8" height="8"/>
+            <rect x="552" y="72" width="8" height="12"/>
+            <rect x="548" y="84" width="8" height="40"/>
+            <rect x="552" y="124" width="8" height="12"/>
+            <rect x="558" y="136" width="8" height="8"/>
+            <rect x="566" y="144" width="8" height="8"/>
+          </g>
+        </g>
+      </svg></div>`;
+    }
+
+    function phase(cls, plaque, cells, body) {
+      return `<article class="win phase ${cls}">
+        <h3 class="plaque">${plaque}</h3>
+        <div class="phase-body">
+          ${grid3(cells)}
+          <div>${body}</div>
+        </div>
+      </article>`;
+    }
+
+    const H = hand;
+
+    const SLIDES = [
+      {
+        notes: "Hi everyone, this is my Gate 1 Concept Pitch for Torchbearer's Descent. Acting as Creative Director and Executive Producer, I'm proposing a single-character tactical survival dungeon-crawler focused on light rationing, acoustic discipline, and evasion against a bounded AI stalker agent.",
+        html: `
+          <p class="badge">GATE 1: CONCEPT REVIEW // AI IN PRACTICE</p>
+          <h1 class="main-title">TORCHBEARER'S DESCENT</h1>
+          <div class="title-rule" aria-hidden="true"></div>
+          <p class="subtitle">Single-Character Tactical Grid Survival &amp; Stealth Dungeon-Crawler</p>
+          ${cryptScene()}
+          <article class="win">
+            <h2 class="plaque">[ GATE 1 BRIEF ]</h2>
+            <div class="line">${H()}<p class="prose"><span class="k">EXECUTIVE PRODUCER &amp; CREATIVE DIRECTOR</span>Student (Retaining Creative &amp; Scope Authority)</p></div>
+            <div class="line">${H()}<p class="prose"><span class="k">GATE APPROVER</span>Instructor</p></div>
+            <div class="line">${H()}<p class="prose"><span class="k">G1 DECISION QUESTION</span><span class="gold">Is this idea clear and achievable enough to justify prototype work?</span></p></div>
+          </article>`
+      },
+      {
+        notes: "Here is the X: Torchbearer's Descent is rationing torches and door spikes through a pitch-black crypt while managing the dread of being hunted along your own cleared paths. I'm designing for tactical dungeon-crawler fans motivated by challenge. As an observable hypothesis for playtesting, we'll know this experience works when a player pauses at a doorway and chooses to spend their final iron spike to seal the corridor behind them before stepping into a pitch-black room.",
+        html: `
+          <h2 class="slide-title"><span class="gold">01 //</span> THE X &amp; PLAYER MOTIVATION</h2>
+          <div class="cols-2">
+            <article class="win">
+              <h3 class="plaque">[ THE X ]</h3>
+              <div class="line">${H()}<p class="prose">Torchbearer's Descent is rationing torches and door spikes through a pitch-black crypt while managing the dread of being hunted along your own cleared paths.</p></div>
+            </article>
+            <article class="win">
+              <h3 class="plaque">[ TARGET PLAYER &amp; MOTIVATION ]</h3>
+              <div class="line">${H()}<p class="prose"><span class="k">TARGET AUDIENCE</span>Tactical dungeon-crawler and survival-horror strategy fans who enjoy resource tension and deterministic spatial positioning.</p></div>
+              <div class="line">${H()}<p class="prose"><span class="k">PRIMARY MOTIVATION</span><span class="gold">Challenge &amp; Tactical Mastery</span> under strict resource scarcity.</p></div>
+            </article>
+          </div>
+          <article class="win stone">
+            <h3 class="plaque">[ OBSERVABLE PLAYTEST HYPOTHESIS ]</h3>
+            <p class="prose"><span class="k">HYPOTHESIS</span>Players will feel tactical dread when forced to trade illumination for physical barriers.</p>
+            <p class="prose"><span class="k">OBSERVABLE BEHAVIOR IN PLAYTEST</span>Verified when a player pauses at a threshold and voluntarily spends their <span class="gold">last iron spike (<span class="hot">SPIKES: 01 -&gt; 00</span>)</span> to seal a doorway behind them before stepping into an unlit, pitch-black room.</p>
+            <div class="dungeon-row" role="img" aria-label="Seven-tile diagram. Cleared corridor with stalker footsteps, sealed door where the last spike was used, the player, then an unlit room.">
+              <div class="zone">
+                <div class="tiles">
+                  <div class="tile cleared">FLOOR</div>
+                  <div class="tile feet">!!</div>
+                </div>
+                <p class="cap">CLEARED CORRIDOR<br><span class="hot">STALKER FOOTSTEPS!</span></p>
+              </div>
+              <div class="zone-arrow">${arrow("right")}</div>
+              <div class="zone">
+                <div class="tiles">
+                  <div class="tile door">DOOR</div>
+                  <div class="tile spike">SPIKE</div>
+                </div>
+                <p class="cap">SEALED DOOR<br><span class="gold">LAST SPIKE USED</span></p>
+              </div>
+              <div class="zone-arrow">${arrow("right")}</div>
+              <div class="zone">
+                <div class="tiles"><div class="tile player">@</div></div>
+                <p class="cap">PLAYER<br><span class="ok">(@)</span></p>
+              </div>
+              <div class="zone-arrow">${arrow("right")}</div>
+              <div class="zone">
+                <div class="tiles">
+                  <div class="tile unlit">DARK</div>
+                  <div class="tile unlit">???</div>
+                </div>
+                <p class="cap">UNLIT ROOM<br><span class="dim">(???)</span></p>
+              </div>
+            </div>
+          </article>`
+      },
+      {
+        notes: "The core loop runs on a turn-based grid across four steps. First, you act: advancing through the crypt and eventually dropping a spent torch. Second, the game responds: burning fuel, updating the environment, and emitting directional stalker footsteps approaching that discarded light or sound. Third, you interpret the stalker's proximity from those cues against your dwindling inventory. Fourth, your next action: you choose whether to hammer a spike into the threshold—which makes loud vibration—or flee deeper into the dark.",
+        html: `
+          <h2 class="slide-title"><span class="gold">02 //</span> CORE LOOP: ACT -&gt; RESPOND -&gt; INTERPRET -&gt; NEXT ACTION</h2>
+          <div class="cycle">
+            ${phase("p1", "PHASE 1: ACT (PLAYER)", [
+              { cls: "" }, { cls: "" }, { cls: "" },
+              { cls: "" }, { cls: "at", t: "@" }, { cls: "" },
+              { cls: "" }, { cls: "torch" }, { cls: "" }
+            ], `<p class="prose">Advance 1 grid tile, relight a torch, or hammer an iron spike into a doorframe (creating a 5-tile acoustic vibration).</p>`)}
+            <div class="arrow-slot ar">${arrow("right")}</div>
+            ${phase("p2", "PHASE 2: RESPOND (GAME &amp; AGENT)", [
+              { cls: "feet", t: "!!" }, { cls: "" }, { cls: "fuel", t: "-1" },
+              { cls: "" }, { cls: "ember" }, { cls: "" },
+              { cls: "" }, { cls: "feet", t: "!!" }, { cls: "" }
+            ], `<p class="prose">Game burns 1 unit of torch fuel, drops a smoldering ember when a torch expires, updates the 5-tile sensory radius, and emits directional stalker footsteps approaching that heat or sound source.</p>`)}
+            <div class="arrow-slot ad">${arrow("down")}</div>
+            ${phase("p3", "PHASE 3: INTERPRET (PLAYER)", [
+              { cls: "" }, { cls: "feet", t: "!!" }, { cls: "dark" },
+              { cls: "" }, { cls: "" }, { cls: "" },
+              { cls: "at", t: "@" }, { cls: "" }, { cls: "fuel", t: "3" }
+            ], `<p class="prose">Assess the stalker's proximity and vector from directional audio-visual footstep cues against remaining torch fuel and iron spikes.</p>
+                <p class="choice"><span class="hot">3 TILES AWAY</span> &nbsp; <span class="gold">FUEL: 12%</span> &nbsp; <span class="ok">SPIKE: 1</span></p>`)}
+            <div class="arrow-slot al">${arrow("left")}</div>
+            ${phase("p4", "PHASE 4: NEXT ACTION (PLAYER)", [
+              { cls: "door" }, { cls: "" }, { cls: "dark", t: "?" },
+              { cls: "" }, { cls: "at", t: "@" }, { cls: "" },
+              { cls: "" }, { cls: "" }, { cls: "" }
+            ], `<p class="prose">Choose to hammer an iron spike to seal the threshold (risking loud hammer vibration) OR extinguish light and flee deeper into the dark.</p>
+                <div class="choices">
+                  <p class="choice hot">${H()} SPIKE DOOR (LOUD)</p>
+                  <p class="choice ok">FLEE IN DARK (SILENT)</p>
+                </div>`)}
+            <div class="arrow-slot au">${arrow("up")}</div>
+            <div class="hub"><div class="hub-mark">LOOP</div></div>
+          </div>`
+      },
+      {
+        notes: "Three pillars govern every design choice: First, light is a double-edged resource that reveals rooms ahead while attracting danger behind. Second, every protective action—like hammering a door spike—carries an acoustic cost. Third, tactical dread comes from deterministic positioning, not combat RNG. Before locking this concept, I explored two alternatives. Concept A was a multi-character squad dungeon-crawler with tactical combat, and Concept B was a procedural crypt riddle explorer. Following feedback from my November 9 pitch that multi-character squad combat was too complex for half a semester, my Producer agent and I evaluated the schedule and I made the Creative Director decision to cut combat and party management completely, focusing 100% on single-character torch rationing, door spiking, and evasion.",
+        html: `
+          <h2 class="slide-title"><span class="gold">03 //</span> DESIGN PILLARS &amp; CONCEPT SELECTION</h2>
+          <div class="cols-3">
+            <article class="win">
+              <h3 class="plaque">[ PILLAR 01 ]</h3>
+              <p class="subhead">Light is a Double-Edged Resource</p>
+              <p class="prose">Torches reveal hazards ahead (<span class="ok">+3 Tile FoV</span>) but leave a physical breadcrumb trail of heat/embers for the hunter behind you.</p>
+            </article>
+            <article class="win">
+              <h3 class="plaque">[ PILLAR 02 ]</h3>
+              <p class="subhead">Every Action Has an Acoustic Cost</p>
+              <p class="prose">Sealing a door buys permanent safety in one direction, but hammering a spike broadcasts your location within <span class="hot">5 tiles</span>.</p>
+            </article>
+            <article class="win">
+              <h3 class="plaque">[ PILLAR 03 ]</h3>
+              <p class="subhead">Readable Tactical Dread</p>
+              <p class="prose">Zero combat stats or RNG hit-rolls; survival depends <span class="gold">100%</span> on deterministic spatial positioning and resource timing.</p>
+            </article>
+          </div>
+          <h3 class="row-label">[ CONCEPTS EXPLORED BEFORE COMMITTING ]</h3>
+          <div class="cols-3">
+            <article class="win stone">
+              <h3 class="plaque">[ SLOT A ]</h3>
+              <p class="stamp">[REJECTED]</p>
+              <p class="subhead">Multi-Character Tactical Squad Crawler</p>
+              <p class="prose"><span class="k">WHY CUT</span>Rejected after Nov 9 First Pitch Round feedback warned that multi-character squad combat and party management were too complex to build and balance in half a semester.</p>
+            </article>
+            <article class="win stone">
+              <h3 class="plaque">[ SLOT B ]</h3>
+              <p class="stamp">[REJECTED]</p>
+              <p class="subhead">Procedural Crypt Riddle &amp; Lore Explorer</p>
+              <p class="prose"><span class="k">WHY CUT</span>Open-ended LLM lore dialogue diluted tight resource-rationing tension and introduced high hallucination risk.</p>
+            </article>
+            <article class="win winner">
+              <h3 class="plaque">[ SLOT C ]</h3>
+              <p class="stamp win-stamp">[SELECTED WINNER]</p>
+              <p class="subhead">Single-Character Evasion &amp; Resource Rationing</p>
+              <p class="prose"><span class="k">WHY SELECTED</span>Cutting combat entirely isolated our strongest hook—using torches and door spikes to manipulate a blind stalker along your own cleared paths.</p>
+            </article>
+          </div>`
+      },
+      {
+        notes: "For references and attribution: From Darkest Dungeon, we borrow step-based torch depletion, but change its outcome—instead of stat debuffs in combat, dropped torches become physical beacons that lure the stalker into cleared corridors. From Alien: Isolation and Brogue, we borrow sensor-driven hunting and turn-based tile visibility, adapting them into a strict 5-tile acoustic and thermal perception radius. All mechanic references are clean-room implementations, and our placeholder visual tiles and audio cues use Kenney's 1-Bit Pack and JSFXR under CC0 Public Domain terms, with full attribution recorded in our GDD.",
+        html: `
+          <h2 class="slide-title"><span class="gold">04 //</span> REFERENCES, MECHANICS &amp; ATTRIBUTION</h2>
+          <div class="cols-3">
+            <article class="win">
+              <h3 class="plaque">[ DARKEST DUNGEON ]</h3>
+              <p class="cart-tab red">RED HOOK STUDIOS</p>
+              <dl class="sheet">
+                <dt>SPECIFIC MOMENT / MECHANIC</dt>
+                <dd>Torchlight meter decay during corridor traversal.</dd>
+                <dt>WHAT WE BORROW &amp; CHANGE</dt>
+                <dd>We borrow step-based torch depletion, but instead of lowering stat buffs for squad combat, spent torches drop onto the grid as physical heat beacons that attract the stalker.</dd>
+                <dt>TERMS</dt>
+                <dd>Conceptual mechanic reference only; clean-room implementation, zero copyrighted code or assets used.</dd>
+              </dl>
+            </article>
+            <article class="win">
+              <h3 class="plaque">[ ALIEN: ISOLATION &amp; BROGUE ]</h3>
+              <p class="cart-tab olive">CREATIVE ASSEMBLY / BRIAN WALKER</p>
+              <dl class="sheet">
+                <dt>SPECIFIC MOMENT / MECHANIC</dt>
+                <dd>Sensor-driven hunter tracking player noise (Alien: Isolation) combined with readable turn-based tile FoV and door-wedging items (Brogue).</dd>
+                <dt>WHAT WE BORROW &amp; CHANGE</dt>
+                <dd>We adapt sensor-bounded hunting into a strict 5-tile turn-based acoustic/thermal perception window where iron spikes permanently seal doors at the cost of a 5-tile hammer sound wave.</dd>
+                <dt>TERMS</dt>
+                <dd>Conceptual mechanic inspiration only; clean-room implementation.</dd>
+              </dl>
+            </article>
+            <article class="win">
+              <h3 class="plaque">[ KENNEY 1-BIT &amp; JSFXR ]</h3>
+              <p class="cart-tab amber">VISUAL &amp; AUDIO ASSETS</p>
+              <dl class="sheet">
+                <dt>SPECIFIC ASSETS</dt>
+                <dd>16x16 monochrome dungeon tiles (Kenney.nl 1-Bit Pack) and procedural retro footsteps/hammer strikes (JSFXR).</dd>
+                <dt>WHAT WE BORROW &amp; CHANGE</dt>
+                <dd>Recolored in engine with dynamic amber torchlight and crimson acoustic wave overlays.</dd>
+                <dt>TERMS</dt>
+                <dd><span class="ok">CC0 1.0 Universal (Public Domain)</span> — free for academic and commercial modification and distribution; credited in repository <span class="gold">README.md</span> and <span class="gold">docs/GDD.md</span>.</dd>
+              </dl>
+            </article>
+          </div>`
+      }
+    ];
+
+    function flowStrip() {
+      const box = (x, w, label) =>
+        `<rect x="${x}" y="12" width="${w}" height="40" fill="#000b3d"/>` +
+        `<rect x="${x}" y="12" width="${w}" height="4" fill="#ffffff"/>` +
+        `<rect x="${x}" y="48" width="${w}" height="4" fill="#888899"/>` +
+        `<rect x="${x}" y="12" width="4" height="40" fill="#ffffff"/>` +
+        `<rect x="${x + w - 4}" y="12" width="4" height="40" fill="#888899"/>` +
+        `<text x="${x + w / 2}" y="38" text-anchor="middle" fill="#ffcc00" font-family="Press Start 2P, monospace" font-size="11">${label}</text>`;
+      const arrow = (x) =>
+        `<rect x="${x}" y="28" width="14" height="4" fill="#ffcc00"/><rect x="${x + 12}" y="24" width="4" height="12" fill="#ffcc00"/>`;
+      let dashes = "";
+      for (let y = 14; y <= 50; y += 8) dashes += `<rect x="300" y="${y}" width="10" height="4" fill="#ff5544"/>`;
+      return `<svg class="flow-strip" viewBox="0 0 900 64" shape-rendering="crispEdges" role="img" aria-label="Pixel flowchart. Player input and hidden engine truth sit left of a crimson five-tile filter. The blind stalker, rule validation, and player feedback sit to the right.">
+        <rect width="900" height="64" fill="#000000"/>
+        ${box(4, 120, "1 INPUT")}
+        ${arrow(128)}
+        ${box(150, 136, "2 ENGINE")}
+        ${dashes}
+        <text x="336" y="38" fill="#ff5544" font-family="Press Start 2P, monospace" font-size="9">FILTER</text>
+        ${box(430, 136, "3 STALKER")}
+        ${arrow(570)}
+        ${box(592, 148, "4 VALIDATE")}
+        ${arrow(744)}
+        ${box(766, 128, "5 FEEDBACK")}
+      </svg>`;
+    }
+
+    function barrierSvg() {
+      let rects = "";
+      for (let y = 0; y < 420; y += 12) {
+        rects += `<rect x="2" y="${y}" width="10" height="6" fill="${y % 24 === 0 ? "#ffcc00" : "#ff5544"}"/>`;
+      }
+      return `<svg class="barrier-svg" viewBox="0 0 14 420" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+    }
+
+    function meter(lit, capAt) {
+      let html = "";
+      for (let i = 0; i < 10; i += 1) {
+        const cls = i >= capAt ? "cap" : (i < lit ? "on" : "");
+        html += `<i class="${cls}"></i>`;
+      }
+      return `<div class="meter" aria-hidden="true">${html}</div>`;
+    }
+
+    SLIDES.push(
+      {
+        notes: "Slide 6 shows our systems diagram across all five required components and the strict knowledge boundary. When player input updates the full world state, a deterministic sensory filter enforces the boundary line between engine truth and what the agent knows. The Blind Stalker never sees player coordinates or the full map—it only receives discarded torch embers and hammer vibrations within a five-tile radius. Its proposed move is checked by our state validator before rendering directional footstep feedback back to the player.",
+        html: `
+          <h2 class="slide-title"><span class="gold">05 //</span> SYSTEMS DIAGRAM &amp; KNOWLEDGE BOUNDARY</h2>
+          ${flowStrip()}
+          <p class="bound-banner">=== 5-TILE SENSORY KNOWLEDGE BOUNDARY (ENGINE FILTER) ===</p>
+          <p class="bound-sub">Strips the full map and silent coords. Passes ONLY dropped torch embers, active light heat, and 5-tile hammer vibrations.</p>
+          <div class="sys">
+            <article class="win n1">
+              <h3 class="plaque">[1. PLAYER INPUT]</h3>
+              <ul class="acts">
+                <li>Move (N/S/E/W)</li>
+                <li>Relight Torch</li>
+                <li>Extinguish</li>
+                <li class="hot">Hammer Iron Spike (Loud!)</li>
+              </ul>
+            </article>
+            <article class="win stone n2">
+              <h3 class="plaque">[2. WORLD STATE (ENGINE TRUTH - HIDDEN)]</h3>
+              <p class="prose">Full 20x20 Crypt Grid, Silent Player Coords (X,Y), Unlit Rooms, Inventory Counts, Exit Stairs. Outside the agent view.</p>
+            </article>
+            <div class="nbar barrier-col">
+              ${barrierSvg()}
+              <p class="barrier-tag">5-TILE MANHATTAN SENSORY FILTER</p>
+            </div>
+            <article class="win n3">
+              <h3 class="plaque">[3. AGENT CONTEXT &amp; ACTIONS (BLIND STALKER)]</h3>
+              <p class="prose">Receives ONLY filtered 5-tile stimuli JSON. Outputs a bounded action — <span class="gold">step_toward_stimulus</span>, <span class="gold">patrol_cleared_corridor</span>, <span class="gold">test_spiked_door</span> — plus an acoustic cue tag.</p>
+            </article>
+            <article class="win n5">
+              <h3 class="plaque">[5. PLAYER FEEDBACK]</h3>
+              <div class="line">${arrow("up")}<p class="prose">Loops back to the player. Renders updated torchlight FoV, directional footstep wave rings <span class="hot">((!!))</span>, and HUD counters.</p></div>
+            </article>
+            <article class="win n4">
+              <h3 class="plaque">[4. VALIDATION (RULE ENGINE)]</h3>
+              <p class="prose">Verifies collision, spiked-door locks, and the 1-tile move limit. Triggers <span class="gold">Deterministic Acoustic A* Fallback</span> on timeout (<span class="hot">&gt;1200ms</span>) or invalid output.</p>
+            </article>
+          </div>`
+      },
+      {
+        notes: "Our agent hypothesis tests whether a blind stalker that tracks discarded torches and hammer vibrations within five tiles creates stronger dread than a scripted baseline of static monster spawns. If we replace the agent with static spawns, cleared rooms stay permanently safe—and the player loses the paranoia that their own breadcrumb trail of spent torches is pulling an ambush directly behind them. At Gate 2, our playtest question asks whether external players recognize this attraction loop and deliberately adjust when they drop light or spike doors.",
+        html: `
+          <h2 class="slide-title"><span class="gold">06 //</span> AGENT HYPOTHESIS &amp; BASELINE COMPARISON</h2>
+          <div class="compare compare-top">
+            <article class="win">
+              <h3 class="plaque">[ AGENT HYPOTHESIS (BLIND STALKER) ]</h3>
+              <p class="prose"><span class="k">BOUNDED BEHAVIOR</span>Tracks discarded torches (heat embers) and hammer vibrations to repopulate cleared corridors, strictly limited to sensing within 5 tiles.</p>
+              <p class="prose"><span class="k">AFFECTED EXPERIENCE</span>Sustained dread of being hunted along your own cleared paths; every dropped torch or spiked door is a tactical trade-off.</p>
+            </article>
+            <article class="win stone">
+              <h3 class="plaque">[ SCRIPTED BASELINE (STATIC SPAWNS) ]</h3>
+              <p class="prose"><span class="k">BASELINE BEHAVIOR</span>Static monster spawns placed at fixed room coordinates (toggled via config flag in the G2 build).</p>
+            </article>
+          </div>
+          <article class="win loss">
+            <h3 class="plaque">[ WHAT THE PLAYER LOSES WITH BASELINE ]</h3>
+            <p class="prose">With static monster spawns, <span class="hot">cleared rooms stay permanently safe</span>. The player completely loses the paranoia of backtracking and the dread that their own discarded trail of torches and hammer strikes is pulling an ambush directly behind them.</p>
+            <div class="ab-graphic" role="img" aria-label="Two corridors. The bounded stalker follows footsteps back toward a dropped ember. Static spawns leave cleared rooms marked safe.">
+              <div class="zone">
+                <div class="tiles">
+                  <div class="tile feet">!!</div>
+                  <div class="tile cleared">PATH</div>
+                  <div class="tile ember">EMBER</div>
+                  <div class="tile player">@</div>
+                </div>
+                <p class="cap"><span class="hot">BOUNDED STALKER</span><br>Trail pulls the ambush</p>
+              </div>
+              <div class="zone">
+                <div class="tiles">
+                  <div class="tile safe">SAFE</div>
+                  <div class="tile safe">SAFE</div>
+                  <div class="tile safe">SAFE</div>
+                  <div class="tile feet">M</div>
+                </div>
+                <p class="cap"><span class="ok">STATIC SPAWNS</span><br>Cleared rooms stay safe</p>
+              </div>
+            </div>
+          </article>
+          <article class="win">
+            <h3 class="plaque">[ G2 PLAYTEST QUESTION ]</h3>
+            <div class="line">${H()}<p class="prose"><span class="gold">In blind A/B playtests comparing the bounded stalker against static spawns, do players recognize that their discarded torches and spikes attract the hunter, and deliberately alter when they extinguish light or seal doorways?</span></p></div>
+          </article>`
+      },
+      {
+        notes: "For scope, we include one eight-to-ten-room crypt floor, single-character movement, torch rationing, door spiking, and one Blind Stalker agent. Multi-character combat, procedural generation, and free-form dialogue are explicitly excluded, and secondary noise traps are first on the chopping block if needed. Our latency budget is 600 milliseconds p95 per turn with a hard 1.2-second fallback timeout, based on 290-token structured calls. Our cost budget is half a cent per 50-turn session, based on roughly 20 stimulus-triggered calls totaling 6,000 tokens.",
+        html: `
+          <h2 class="slide-title"><span class="gold">07 //</span> SCOPE LOCK &amp; SESSION BUDGETS</h2>
+          <div class="split-scope scope">
+            <div class="stack">
+              <h3 class="row-label">[ PROJECT SCOPE (G2/G3 REACHABLE) ]</h3>
+              <article class="win">
+                <h3 class="plaque">[ INCLUDED ]</h3>
+                <p class="pixbadge ok">INCLUDED (IN SCOPE)</p>
+                <p class="prose">1 interconnected crypt floor (8–10 rooms), single character, turn-based grid movement, torch fuel decay + dropped ember beacons, iron door spikes (permanent seal + 5-tile hammer noise), 1 Blind Stalker agent + deterministic A* fallback, exit stairs win state.</p>
+              </article>
+              <article class="win stone">
+                <h3 class="plaque">[ EXCLUDED ]</h3>
+                <p class="pixbadge hot">EXCLUDED (OUT OF SCOPE)</p>
+                <p class="prose">Multi-character squad combat (cut after Nov 9 pitch feedback), RPG stat leveling, procedural floor generation, shops, free-form NPC dialogue.</p>
+              </article>
+              <article class="win stone">
+                <h3 class="plaque">[ BUFFER ]</h3>
+                <p class="pixbadge amber">FIRST TO CUT (BUFFER)</p>
+                <p class="prose">Secondary environmental sound hazards (cracked floor tiles / hanging chains) and cosmetic props—preserving the core torch + spike + stalker loop.</p>
+              </article>
+            </div>
+            <div class="stack">
+              <h3 class="row-label">[ NUMERICAL BUDGETS &amp; BASIS (PER 50-TURN SESSION) ]</h3>
+              <article class="win">
+                <h3 class="plaque">[ LATENCY ]</h3>
+                <p class="gauge-label">LATENCY BUDGET: &lt;= 600ms p95 / TURN</p>
+                ${meter(5, 9)}
+                <p class="prose">Hard timeout: <span class="hot">1,200ms</span> then instant deterministic A* fallback.</p>
+                <p class="prose"><span class="k">BASIS</span>Turn-based steps feel snappy under 0.6s. Agent is queried ONLY when stimuli enter its 5-tile window (~15–20 calls per 50-turn session) using structured JSON output (~250 input / ~40 output tokens).</p>
+              </article>
+              <article class="win">
+                <h3 class="plaque">[ COST ]</h3>
+                <p class="gauge-label">COST BUDGET: &lt;= $0.005 / SESSION</p>
+                ${meter(3, 9)}
+                <p class="prose">Hard cap: <span class="hot">$0.02/session</span> | <span class="gold">$5.00</span> total project spend.</p>
+                <p class="prose"><span class="k">BASIS</span>20 calls × 300 tokens = 6,000 tokens/session on gpt-4o-mini / gemini-2.5-flash pricing (~$0.002–$0.004 actual per run).</p>
+              </article>
+            </div>
+          </div>`
+      },
+      {
+        notes: "In our six-dimension Risk Profile, IP, Audience, and Team rate Low, and Timeline rates Medium. Our two High risks—Technology and Genre/Mechanics—share a single compounding cause: both depend on our largest uncertainty, the unproven five-tile sensory loop of the Blind Stalker. We mitigate Technology with engine-side coordinate stripping and a 1.2-second deterministic A-star fallback, and we mitigate Genre/Mechanics by exposing torch decay and hearing radius as tunable parameters for our Gate 2 A/B playtest.",
+        html: `
+          <h2 class="slide-title"><span class="gold">08 //</span> 6-DIMENSION RISK PROFILE &amp; MITIGATIONS</h2>
+          <article class="win">
+            <h3 class="plaque">[ 6-DIMENSION RISK MATRIX ]</h3>
+            <table class="matrix">
+              <thead>
+                <tr><th>DIMENSION</th><th>STATUS</th><th>EVIDENCE / MITIGATION</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="dimcol">IP / CONCEPT</td>
+                  <td class="lvcol"><span class="lv low">LOW</span></td>
+                  <td>Clean-room mechanics; CC0 assets (Kenney 1-Bit, JSFXR); squad combat already cut after Nov 9 pitch note.</td>
+                </tr>
+                <tr>
+                  <td class="dimcol">BUSINESS / AUDIENCE</td>
+                  <td class="lvcol"><span class="lv low">LOW</span></td>
+                  <td>Clear tactical dungeon-crawler audience; cohort classmates accessible for G2/G4 playtests.</td>
+                </tr>
+                <tr>
+                  <td class="dimcol">TEAM</td>
+                  <td class="lvcol"><span class="lv low">LOW</span></td>
+                  <td>Solo human director + 8 configured production role agents with explicit human review gates.</td>
+                </tr>
+                <tr>
+                  <td class="dimcol">TIMELINE</td>
+                  <td class="lvcol"><span class="lv med">MEDIUM</span></td>
+                  <td>Compressed calendar to G2/G3 review; buffered by cutting squad combat and locking to 1 grid floor.</td>
+                </tr>
+                <tr>
+                  <td class="dimcol">TECHNOLOGY</td>
+                  <td class="lvcol"><span class="lv high">HIGH</span></td>
+                  <td><span class="hot">Evidence:</span> Unverified live LLM latency (&gt;1.2s) and strict enforcement of the 5-tile sensory filter during turn transitions. <span class="gold">Mitigation:</span> Engine-side coordinate stripping before prompt build + hard 1,200ms timeout switching to deterministic acoustic A* fallback.</td>
+                </tr>
+                <tr>
+                  <td class="dimcol">GENRE / MECHANICS</td>
+                  <td class="lvcol"><span class="lv high">HIGH</span></td>
+                  <td><span class="hot">Evidence:</span> Without combat, poorly tuned 5-tile sensing could make the stalker feel either inescapable or completely passive. <span class="gold">Mitigation:</span> Externalize torch decay, spike count, and 5-tile hearing radius in config JSON; tune via G2 A/B playtests against static baseline.</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+          <article class="win alert">
+            <h3 class="plaque">[ COMPOUNDING CAUSE &amp; LARGEST UNCERTAINTY ]</h3>
+            <p class="prose"><span class="k">SHARED ROOT CAUSE</span>Both <span class="hot">HIGH</span> risks (Technology and Genre / Mechanics) <span class="gold">share a single compounding cause</span> — our largest uncertainty is the unproven <span class="hot">5-tile perception boundary and turn-by-turn response loop of the Blind Stalker</span>. If the context filter or turn latency fails technically, we cannot fairly test or balance whether the evasion mechanic generates dread.</p>
+          </article>`
+      },
+      {
+        notes: "Finally, I request Gate 1 approval to build the Gate 2 first playable prototype and run our A/B playtest. A Hold is warranted if our five-tile boundary leaks hidden state, if latency exceeds 1.2 seconds without fallback, or if combat creeps back in. To distinguish my human leadership from my agents: I overruled my Design agent's recommendation for a stun dagger to keep evasion pure, and overruled my Tech agent's every-turn polling to enforce stimulus-only calls within budget. Thank you!",
+        html: `
+          <h2 class="slide-title"><span class="gold">09 //</span> DECISION REQUESTED &amp; LEADERSHIP BOUNDARIES</h2>
+          <div class="compare-top">
+            <article class="win">
+              <h3 class="plaque">[ GATE 1 DECISION REQUESTED: APPROVE ]</h3>
+              <p class="prose">Authorize <span class="gold">Gate 2 Prototype Work</span>:</p>
+              <div class="line">${H()}<p class="prose">Build the 1-floor turn-based crypt grid engine with torch decay &amp; iron door spikes.</p></div>
+              <div class="line">${H()}<p class="prose">Implement the bounded 5-tile Blind Stalker agent + deterministic acoustic A* fallback.</p></div>
+              <div class="line">${H()}<p class="prose">Conduct initial external player A/B playtesting against the static spawn baseline.</p></div>
+            </article>
+            <article class="win loss">
+              <h3 class="plaque">[ EXPLICIT HOLD CONDITIONS ]</h3>
+              <p class="prose">Place on <span class="hot">HOLD</span> if any of the following occur:</p>
+              <div class="line">${H()}<p class="prose">The 5-tile sensory filter fails to prevent full-map state leakage to the agent.</p></div>
+              <div class="line">${H()}<p class="prose">Turn latency exceeds <span class="hot">1,200ms</span> without seamless deterministic fallback recovery.</p></div>
+              <div class="line">${H()}<p class="prose">Scope creeps back into combat stats or multi-floor procedural generation.</p></div>
+            </article>
+          </div>
+          <article class="win">
+            <h3 class="plaque">[ HUMAN DECISIONS VS. AGENT RECOMMENDATIONS ]</h3>
+            <p class="prose"><span class="k">DESIGN LEAD AGENT RECOMMENDED</span>Keeping a single-use "stun dagger" so cornered players could fight back.</p>
+            <p class="prose"><span class="k">MY CREATIVE DIRECTOR DECISION</span><span class="hot">OVERRULED.</span> Cut all weapons to preserve pure non-combat evasion dread in alignment with Nov 9 pitch feedback.</p>
+            <p class="prose"><span class="k">TECH LEAD AGENT RECOMMENDED</span>Polling the LLM on every single turn across the entire dungeon map.</p>
+            <p class="prose"><span class="k">MY EXECUTIVE PRODUCER DECISION</span><span class="hot">OVERRULED.</span> Restricted LLM calls strictly to turns with active 5-tile stimuli to enforce our <span class="gold">&lt;=600ms</span> latency and <span class="gold">&lt;=$0.005/session</span> cost budgets.</p>
+          </article>`
+      }
+    );
+
+    /* Winding Level-1 route across the 8x4 minimap. */
+    const PATH = [
+      [1, 0], [2, 0], [3, 0], [4, 0], [5, 0],
+      [6, 0], [6, 1], [6, 2], [5, 2], [4, 2]
+    ];
+
+    const stage = document.getElementById("stage");
+    const minimap = document.getElementById("minimap");
+    const slideNo = document.getElementById("slide-no");
+    const notesEl = document.getElementById("notes");
+    const notesBody = document.getElementById("notes-body");
+    const notesTitle = document.getElementById("notes-title");
+    const live = document.getElementById("live");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnNext = document.getElementById("btn-next");
+    const btnNotes = document.getElementById("btn-notes");
+    const btnCrt = document.getElementById("btn-crt");
+    const btnSfx = document.getElementById("btn-sfx");
+
+    document.getElementById("inv").innerHTML =
+      `<div class="counter">${iconTorch()}<span class="fuel-wrap"><span id="fuel-label">TORCH FUEL: 100%</span><span class="fuel-pips" id="fuel-pips">${"<i></i>".repeat(10)}</span></span></div>` +
+      `<div class="counter">${iconSpike()}<span>IRON SPIKES: 01</span></div>` +
+      `<div class="counter turn" id="turn">TURN: 01</div>`;
+
+    document.getElementById("hearts").innerHTML = iconHeart() + iconHeart() + iconHeart() + iconHeart();
+
+    let index = 0;
+    let notesOn = false;
+    let sfxOn = false;
+    let audioCtx = null;
+
+    stage.innerHTML = SLIDES.map((slide, i) => {
+      return `<section class="slide${i === 0 ? " is-active" : ""}" data-i="${i}" aria-label="Slide ${i + 1} of 10">${slide.html}</section>`;
+    }).join("");
+
+    const rooms = [];
+    for (let y = 0; y < 4; y += 1) {
+      for (let x = 0; x < 8; x += 1) {
+        const at = PATH.findIndex((p) => p[0] === x && p[1] === y);
+        if (at === -1) {
+          const wall = document.createElement("span");
+          wall.className = "room wall";
+          minimap.appendChild(wall);
+        } else {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "room path";
+          btn.dataset.index = String(at);
+          btn.title = "ROOM " + String(at + 1).padStart(2, "0");
+          btn.setAttribute("aria-label", "Go to room " + String(at + 1).padStart(2, "0"));
+          btn.addEventListener("click", () => goTo(at));
+          minimap.appendChild(btn);
+          rooms[at] = btn;
+        }
+      }
+    }
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function show() {
+      const slides = stage.querySelectorAll(".slide");
+      slides.forEach((el, i) => {
+        const on = i === index;
+        el.classList.toggle("is-active", on);
+        el.setAttribute("aria-hidden", on ? "false" : "true");
+      });
+      const fuel = 100 - index * 10;
+      document.getElementById("turn").textContent = "TURN: " + pad(index + 1);
+      document.getElementById("fuel-label").textContent = "TORCH FUEL: " + fuel + "%";
+      document.querySelectorAll("#fuel-pips i").forEach((pip, i) => {
+        const lit = i < fuel / 10;
+        pip.classList.toggle("on", lit);
+        pip.classList.toggle("low", lit && fuel <= 20);
+      });
+      document.getElementById("room-label").textContent = "ROOM " + pad(index + 1);
+      document.getElementById("exit-badge").classList.toggle("show", index === SLIDES.length - 1);
+      slideNo.textContent = pad(index + 1);
+      rooms.forEach((room, i) => {
+        room.classList.remove("seen", "now");
+        if (i < index) room.classList.add("seen");
+        if (i === index) room.classList.add("now");
+      });
+      notesTitle.textContent = "[ SPEAKER SCRIPT — SLIDE " + pad(index + 1) + " ]";
+      notesBody.textContent = SLIDES[index].notes;
+      btnPrev.disabled = index === 0;
+      btnNext.disabled = index === SLIDES.length - 1;
+      live.textContent = "Slide " + (index + 1) + " of 10, room " + pad(index + 1) + ", torch fuel " + fuel + " percent" + (index === SLIDES.length - 1 ? ", gate 1 exit stairs reached" : "");
+    }
+
+    function blip(dir) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "square";
+      const start = dir < 0 ? 480 : 660;
+      const end = dir < 0 ? 280 : 990;
+      osc.frequency.setValueAtTime(start, t);
+      osc.frequency.setValueAtTime(end, t + 0.045);
+      gain.gain.setValueAtTime(0.05, t);
+      gain.gain.setValueAtTime(0.05, t + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.1);
+    }
+
+    function play(dir) {
+      if (sfxOn) blip(dir);
+    }
+
+    function go(delta) {
+      const next = index + delta;
+      if (next < 0 || next >= SLIDES.length) return;
+      index = next;
+      show();
+      play(delta);
+    }
+
+    function goTo(n) {
+      if (n === index || n < 0 || n >= SLIDES.length) return;
+      const dir = n > index ? 1 : -1;
+      index = n;
+      show();
+      play(dir);
+    }
+
+    function toggleNotes() {
+      notesOn = !notesOn;
+      notesEl.classList.toggle("open", notesOn);
+      notesEl.setAttribute("aria-hidden", notesOn ? "false" : "true");
+      btnNotes.classList.toggle("on", notesOn);
+      btnNotes.setAttribute("aria-pressed", notesOn ? "true" : "false");
+      play(1);
+    }
+
+    function toggleCrt() {
+      const on = !document.body.classList.contains("crt-on");
+      document.body.classList.toggle("crt-on", on);
+      btnCrt.classList.toggle("on", on);
+      btnCrt.setAttribute("aria-pressed", on ? "true" : "false");
+      play(1);
+    }
+
+    function toggleSfx() {
+      sfxOn = !sfxOn;
+      btnSfx.classList.toggle("on", sfxOn);
+      btnSfx.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+      if (sfxOn) blip(1);
+    }
+
+    btnPrev.addEventListener("click", () => go(-1));
+    btnNext.addEventListener("click", () => go(1));
+    btnNotes.addEventListener("click", toggleNotes);
+    btnCrt.addEventListener("click", toggleCrt);
+    btnSfx.addEventListener("click", toggleSfx);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        go(1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        go(-1);
+      } else if (e.key === "n" || e.key === "N") {
+        e.preventDefault();
+        toggleNotes();
+      } else if (e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        toggleCrt();
+      } else if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        toggleSfx();
+      }
+    });
+
+    show();
+  </script>
+</body>
+</html>
