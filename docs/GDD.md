@@ -12,7 +12,7 @@ What changed, and why:
 - OQ1 is resolved for the prototype: footstep cues start at 6 tiles and the stalker's detection stays at 5. The deck already showed the cue outside the light, and a 3-tile torch with a 5-tile detector otherwise gives no reaction time.
 - OQ3 is resolved for the prototype: extinguishing a torch spends it. The ember is a decoy, not a pickup.
 - OQ2 stays at 6 ember turns. It has not been contradicted.
-- OQ4 is partly built and still open. Hammering a spike flashes a red 5-tile ring. Whether an outside player reads that ring and spends the spike is the open playtest question in `docs/PLAYTEST_LOG.md`.
+- OQ4 is partly answered. P1, outside the course, played the build where a spike never opened. They spiked a door the hunter could not pass and said that felt like winning before the stairs, so the urgency dropped. A spike now breaks on the second thud. Whether that brings the urgency back, and whether a player names the dropped light as the cause, is still open. The note is `docs/PLAYTEST_LOG.md`.
 - The ossuary starts the carried torch at 9 fuel. The proof floor starts it at 11, because the hall turns and a nine-step walk east no longer reaches the stairs. Torch capacity, and any torch that is lit later, stays 15. Those numbers live in `config/balance.json` and the map files.
 - `R` stays "light a torch." A sealed run restarts with Enter, so R is not also the restart key.
 - The stalker's sentence of reasoning stays in the trace. It is not drawn on the playfield.

@@ -2,7 +2,7 @@
 
 - **Build:** `v0.2.0-g2`
 - **Configuration:** `0.2.0-g2`
-- **Question:** On the proof corridor, does a player outside the course spend an iron spike on the door behind them after the torch dies, and can they say that the dropped light is what brought the stalker?
+- **Question:** Does the hunt feel urgent, or does a spike that never opens let the player feel finished before the stairs?
 - **Consent line to read before play:** "This is a class prototype. I will write down what you do. I will not write your name. The game logs moves, not anything you type. You can stop whenever you want."
 
 ## Procedure
@@ -30,12 +30,12 @@ Later the same day, still not an outside player, I started **Live stalker** on t
 
 ## External session
 
-Not run yet. Do not invent it. When someone outside the course plays, fill these lines and do not edit the actions after the fact.
+November 27, 2026. One friend, outside the course. A turn-by-turn list was not kept, so none is invented here. The name is not written down.
 
-- **Anonymous id:**
-- **Consent read, and they agreed:**
-- **Build and config they played:**
-- **What they did, in order, before any explanation:**
-- **What I changed because of it, or the open question it left:**
+- **Anonymous id:** P1
+- **Consent read, and they agreed:** Not recorded in this note.
+- **Build and config they played:** The build before `b2d86b5`, in which a spiked door stayed shut for the rest of the run. Not the bent floor, and not the two-thud door.
+- **What they did, before any explanation:** They spiked a door with the hunter on the other side. The hunter could not get through. They said that felt like winning before winning, and that the urgency was mostly gone.
+- **What I changed because of it:** A spike now holds for two hunter thuds, then the door breaks. Commit `b2d86b5`. The bend in the same commit is a separate change. P1 has not played the current build.
 
-The open question, until that session, is still OQ4: does the red ring on a spike, plus the footstep cue, get them to spend the spike without being told?
+The question this session did not answer is whether two thuds brings that urgency back, and whether a player says the dropped light is what brought the hunter.
