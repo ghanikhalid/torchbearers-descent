@@ -133,7 +133,7 @@ function playScreen(state: GameState): string {
     </header>
     <div class="stage">
       <div class="frame">
-        <div class="board ${side}" style="grid-template-columns: repeat(${state.width}, 36px)">${cells.join("")}</div>
+        <div class="board ${side}" style="--cols:${state.width}">${cells.join("")}</div>
       </div>
       <p class="log">${esc(armed ? "CHOOSE A DIRECTION TO SPIKE" : state.message)}</p>
       <p class="help">Arrows move · . wait · R light · E drop torch · Space+direction spike · \` trace</p>
@@ -162,35 +162,67 @@ function cellHtml(state: GameState, x: number, y: number, visible: Set<string>):
   if (canSee && manhattan(x, y, state.player.x, state.player.y) === state.visionRadius) classes.push("dimmer");
   const ring = state.spikeRing && manhattan(x, y, state.spikeRing.x, state.spikeRing.y) <= state.sensoryRadius;
   if (ring && tile !== "wall") classes.push("ring");
-  let glyph = "";
+  const layers: string[] = [];
   const playerHere = state.player.x === x && state.player.y === y;
   const stalkerHere = state.stalker.x === x && state.stalker.y === y;
   const ember = state.embers.find((item) => item.x === x && item.y === y);
   const pickup = state.pickups.find((item) => item.x === x && item.y === y);
-  if (tile === "door") glyph = state.spiked.includes(id) ? "+" : "D";
-  if (state.spiked.includes(id)) classes.push("spiked");
-  if ((canSee || remembered) && tile === "stairs") {
-    glyph = ">";
+  const show = canSee || remembered;
+  if (show && tile === "wall") layers.push(sprite(10, 0));
+  if (tile === "door") {
+    if (state.spiked.includes(id)) {
+      classes.push("spiked");
+      if (show) layers.push(sprite(7, 15));
+    } else if (show) {
+      layers.push(sprite(12, 0));
+    }
+  }
+  if (show && tile === "floor") {
+    const prop = ambienceAt(x, y);
+    if (prop) layers.push(sprite(prop[0], prop[1]));
+  }
+  if (show && tile === "stairs") {
+    layers.push(sprite(0, 18));
     classes.push("stairs");
   }
   if (canSee && ember) {
-    glyph = String(ember.turns);
+    layers.push(sprite(14, 10));
     classes.push("ember");
   }
   if (canSee && pickup) {
-    glyph = pickup.kind === "torch" ? "T" : "I";
+    layers.push(sprite(pickup.kind === "torch" ? 43 : 5, pickup.kind === "torch" ? 3 : 15));
     classes.push("pickup");
   }
   if (canSee && stalkerHere && !playerHere) {
-    glyph = "!!";
+    layers.push(sprite(25, 5));
     classes.push("stalker");
   }
   if (playerHere) {
-    glyph = "@";
+    layers.push(sprite(27, 2));
     classes.push("player");
   }
-  if (!canSee && !remembered) glyph = "";
-  return `<div class="${classes.join(" ")}">${esc(glyph)}</div>`;
+  if (!canSee && !remembered) layers.length = 0;
+  return `<div class="${classes.join(" ")}">${layers.join("")}</div>`;
+}
+
+function sprite(column: number, row: number): string {
+  return `<i class="sprite" style="--c:${column};--r:${row}"></i>`;
+}
+
+const AMBIENCE: [number, number][] = [
+  [34, 12],
+  [35, 12],
+  [33, 12],
+  [28, 11],
+  [0, 15],
+  [31, 11],
+  [10, 15],
+  [39, 12],
+];
+
+function ambienceAt(x: number, y: number): [number, number] | null {
+  if ((x * 13 + y * 7) % 5 !== 0) return null;
+  return AMBIENCE[(x + y) % AMBIENCE.length];
 }
 
 function endCard(state: GameState): string {

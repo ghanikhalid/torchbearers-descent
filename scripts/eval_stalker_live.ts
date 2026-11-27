@@ -129,7 +129,7 @@ async function main(): Promise<void> {
   const report = {
     build: "v0.2.0-g2",
     config: "0.2.0-g2",
-    model: process.env.COURSE_MODEL?.trim() || "gpt-4o-mini",
+    model: process.env.COURSE_MODEL?.trim() || "gemini-3.5-flash-lite",
     generated_at: new Date().toISOString(),
     budget_usd: MAX_SPEND,
     total_estimated_cost_usd: Math.round(spend * 1_000_000) / 1_000_000,

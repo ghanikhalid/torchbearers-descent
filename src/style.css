@@ -116,7 +116,12 @@ button { cursor: pointer; }
 }
 
 .board {
+  --tile: 32px;
+  --step: 34px;
+  --sheet-w: 1664px;
+  --sheet-h: 746px;
   display: grid;
+  grid-template-columns: repeat(var(--cols), var(--tile));
   gap: 0;
   background: #000;
 }
@@ -126,15 +131,21 @@ button { cursor: pointer; }
 .board.west { box-shadow: inset 6px 0 0 var(--hot); }
 
 .cell {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  font-family: "Press Start 2P", monospace;
-  font-size: 10px;
-  color: transparent;
+  position: relative;
+  width: var(--tile);
+  height: var(--tile);
   background: #000;
 }
+.sprite {
+  position: absolute;
+  inset: 0;
+  background-image: url("/sprites/kenney-1bit.png");
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  background-size: var(--sheet-w) var(--sheet-h);
+  background-position: calc(var(--c) * var(--step) * -1) calc(var(--r) * var(--step) * -1);
+}
+.cell.seen:not(.lit) .sprite { opacity: 0.72; }
 .cell.seen { background: var(--visited); color: #3a3a55; }
 .cell.lit { background: #ff8800; color: #1a0c00; }
 .cell.lit.dimmer { background: #c45e00; }
@@ -143,9 +154,9 @@ button { cursor: pointer; }
 .cell.door.lit { background: #ffcc33; }
 .cell.spiked { background: #f4f4f8; color: #111; }
 .cell.spiked.lit { background: #ffffff; }
-.cell.player { color: #041408; background: var(--ok); }
-.cell.ember { background: var(--amber); color: #000; animation: pulse 0.45s steps(2, end) infinite; }
-.cell.stalker { background: var(--hot); color: #1a0000; }
+.cell.player { box-shadow: inset 0 0 0 2px var(--ok); }
+.cell.ember { animation: pulse 0.45s steps(2, end) infinite; }
+.cell.stalker { box-shadow: inset 0 0 0 2px var(--hot); }
 .cell.stairs { color: var(--gold); }
 .cell.stairs.lit { background: #3a0808; color: var(--gold); }
 .cell.pickup { color: var(--gold); }
@@ -284,5 +295,5 @@ h1 {
   .hud { grid-template-columns: 1fr; }
   .sense { text-align: left; }
   .choices { grid-template-columns: 1fr; }
-  .cell { width: 22px; height: 22px; font-size: 7px; }
+  .board { --tile: 16px; --step: 17px; --sheet-w: 832px; --sheet-h: 373px; }
 }

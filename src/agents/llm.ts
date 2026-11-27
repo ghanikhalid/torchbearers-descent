@@ -1,9 +1,14 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import schema from "../../agents/stalker_agent/turn_schema.json";
 import type { BoundedPayload, ModelResult, StalkerDecision } from "../engine/types";
 
-const INPUT_USD_PER_TOKEN = 0.15 / 1_000_000;
-const OUTPUT_USD_PER_TOKEN = 0.6 / 1_000_000;
+const INPUT_USD_PER_TOKEN = 0.3 / 1_000_000;
+const OUTPUT_USD_PER_TOKEN = 2.5 / 1_000_000;
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
+const responseSchema = { ...schema } as Record<string, unknown>;
+delete responseSchema.additionalProperties;
 
 export function estimateCost(inputTokens: number, outputTokens: number): number {
   return inputTokens * INPUT_USD_PER_TOKEN + outputTokens * OUTPUT_USD_PER_TOKEN;
@@ -13,58 +18,96 @@ function systemPrompt(): string {
   return readFileSync(new URL("../../agents/stalker_agent/system_prompt.md", import.meta.url), "utf8");
 }
 
+function loadLocalEnv(): void {
+  const files = [join(process.cwd(), ".env")];
+  try {
+    files.push(new URL("../../.env", import.meta.url).pathname);
+  } catch {
+    // The module URL is not a file path in this runtime.
+  }
+  for (const file of files) {
+    let text = "";
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      continue;
+    }
+    for (const line of text.split("\n")) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eq = trimmed.indexOf("=");
+      if (eq < 0) continue;
+      const key = trimmed.slice(0, eq).trim();
+      const value = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, "");
+      if (key && process.env[key] == null) process.env[key] = value;
+    }
+  }
+}
+
 export async function callModel(payload: BoundedPayload, signal: AbortSignal): Promise<ModelResult> {
-  const key = process.env.OPENAI_API_KEY?.trim();
+  loadLocalEnv();
+  const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) {
     throw Object.assign(new Error("no_credentials"), { code: "no_credentials" });
   }
-  const model = process.env.COURSE_MODEL?.trim() || "gpt-4o-mini";
+  const model = process.env.COURSE_MODEL?.trim() || DEFAULT_MODEL;
   const started = Date.now();
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    signal,
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.2,
-      max_tokens: 80,
-      messages: [
-        { role: "system", content: systemPrompt() },
-        { role: "user", content: JSON.stringify(payload) },
-      ],
-      response_format: {
-        type: "json_schema",
-        json_schema: { name: "submit_stalker_turn", strict: true, schema },
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+    {
+      method: "POST",
+      signal,
+      headers: {
+        "x-goog-api-key": key,
+        "Content-Type": "application/json",
       },
-    }),
-  });
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt() }] },
+        contents: [{ role: "user", parts: [{ text: JSON.stringify(payload) }] }],
+        generationConfig: {
+          maxOutputTokens: 256,
+          responseMimeType: "application/json",
+          responseSchema,
+          thinkingConfig: { thinkingLevel: "minimal" },
+        },
+      }),
+    },
+  );
   const raw = (await response.json()) as {
-    error?: { message?: string };
-    choices?: { message?: { content?: string } }[];
-    usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
-    model?: string;
+    error?: { message?: string; status?: string };
+    candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+    usageMetadata?: {
+      promptTokenCount?: number;
+      candidatesTokenCount?: number;
+      thoughtsTokenCount?: number;
+      totalTokenCount?: number;
+    };
+    modelVersion?: string;
   };
   if (!response.ok) {
-    throw Object.assign(new Error(raw.error?.message || "request_failed"), { code: "request_failed" });
+    const message = (raw.error?.message || "request_failed").split(key).join("[redacted]");
+    throw Object.assign(new Error(message), { code: "request_failed" });
   }
-  const text = raw.choices?.[0]?.message?.content ?? "";
+  const parts = raw.candidates?.[0]?.content?.parts ?? [];
+  const text = parts
+    .filter((part) => !part.thought)
+    .map((part) => part.text ?? "")
+    .join("");
   let decision: StalkerDecision;
   try {
     decision = JSON.parse(text) as StalkerDecision;
   } catch {
     throw Object.assign(new Error("malformed_json"), { code: "malformed_json" });
   }
-  const inputTokens = raw.usage?.prompt_tokens ?? 0;
-  const outputTokens = raw.usage?.completion_tokens ?? 0;
+  const inputTokens = raw.usageMetadata?.promptTokenCount ?? 0;
+  const outputTokens =
+    (raw.usageMetadata?.candidatesTokenCount ?? 0) + (raw.usageMetadata?.thoughtsTokenCount ?? 0);
   return {
     decision,
     latency_ms: Date.now() - started,
-    tokens_used: raw.usage?.total_tokens ?? inputTokens + outputTokens,
+    tokens_used: raw.usageMetadata?.totalTokenCount ?? inputTokens + outputTokens,
     estimated_cost_usd: estimateCost(inputTokens, outputTokens),
-    raw: { model: raw.model ?? model, content: text, usage: raw.usage ?? null },
+    raw: { model: raw.modelVersion ?? model, content: text, usage: raw.usageMetadata ?? null },
   };
 }
 

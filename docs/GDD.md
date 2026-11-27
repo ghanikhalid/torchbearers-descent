@@ -16,6 +16,7 @@ What changed, and why:
 - The carried torch on these maps starts at 9 fuel, not 15, so the guided path drops the ember on the threshold during a two-minute run. Torch capacity, and any torch that is lit later, stays 15. That number lives in `config/balance.json` and the map files.
 - `R` stays "light a torch." A sealed run restarts with Enter, so R is not also the restart key.
 - The stalker's sentence of reasoning stays in the trace. It is not drawn on the playfield.
+- The live model is `gemini-3.5-flash-lite`. The key stays in an untracked `.env`. Tiles are Kenney's CC0 1-Bit Pack, in `public/sprites/kenney-1bit.png`.
 
 The sections below are the Gate 1 text. Where they disagree with this section, this section is the current design.
 

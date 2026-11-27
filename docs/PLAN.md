@@ -2,7 +2,7 @@
 
 ## Changes since G1 (November 27, 2026)
 
-The G3 scope lock, the task list through Gold, the weekly PPP, and the updated Risk Register are in `docs/SCOPE_LOCK.md`. That file is the Final project plan proposed at this review. The tracker is a GitHub issue in this repository, not Asana. Nothing had been migrated, and the current course note allows GitHub Issues when they carry the same fields.
+The G3 scope lock, the task list through Gold, the weekly PPP, and the updated Risk Register are in `docs/SCOPE_LOCK.md`. That file is the Final project plan proposed at this review. The tracker is GitHub issue "G3 scope lock", not Asana and not Notion. The issue body holds the tasks, the weekly PPP, and the risk register, with the same fields: owner role, acceptance criteria, due date, and dependency. Nothing had been migrated, and the current course note allows GitHub Issues when they carry those fields.
 
 Risk ratings changed from the G1 profile because of evidence, not because the calendar moved:
 
