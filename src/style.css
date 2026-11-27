@@ -1,0 +1,288 @@
+:root {
+  --bg: #000000;
+  --ink: #f4f4f8;
+  --gold: #ffcc00;
+  --amber: #ff8800;
+  --hot: #ff5544;
+  --ok: #55ff55;
+  --mid: #888899;
+  --blue: #000b3d;
+  --panel: #001448;
+  --visited: #1a1a2e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body {
+  font-family: "VT323", monospace;
+  font-size: 22px;
+  line-height: 1.2;
+}
+button, input { font: inherit; color: inherit; background: transparent; border: 0; }
+button { cursor: pointer; }
+
+.pixel {
+  font-family: "Press Start 2P", monospace;
+  -webkit-font-smoothing: none;
+}
+
+#app { min-height: 100%; }
+
+.shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 18px;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) minmax(160px, 280px);
+  gap: 12px;
+  align-items: center;
+  padding: 8px 4px 14px;
+  border-bottom: 4px solid var(--mid);
+  box-shadow: inset 0 -4px 0 #ffffff;
+}
+.hud > div:last-child { min-width: 0; }
+
+.hud-label {
+  margin: 0 0 8px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 8px;
+  line-height: 1.5;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.room-pips { display: flex; gap: 4px; }
+.room-pips i {
+  width: 14px;
+  height: 14px;
+  background: #0c0c12;
+  box-shadow: inset 0 0 0 2px #000;
+}
+.room-pips i.seen { background: #1a3d86; }
+.room-pips i.now { background: var(--gold); box-shadow: inset 0 0 0 2px var(--ok); }
+
+.inv { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-family: "Press Start 2P", monospace;
+  font-size: 8px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.counter.turn { color: var(--gold); }
+.pips { display: flex; gap: 2px; }
+.pips b {
+  width: 8px;
+  height: 10px;
+  background: #1a1208;
+  box-shadow: inset 0 0 0 1px #000;
+}
+.pips b.on { background: var(--amber); }
+.pips b.low { background: var(--hot); }
+
+.sense {
+  margin: 0;
+  text-align: right;
+  color: var(--hot);
+  font-size: 26px;
+}
+.sense.quiet { color: var(--mid); }
+
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.frame {
+  background: #000;
+  box-shadow:
+    inset 0 0 0 4px #000,
+    0 0 0 4px #fff,
+    0 0 0 8px var(--mid);
+  padding: 8px;
+}
+
+.board {
+  display: grid;
+  gap: 0;
+  background: #000;
+}
+.board.north { box-shadow: inset 0 6px 0 var(--hot); }
+.board.south { box-shadow: inset 0 -6px 0 var(--hot); }
+.board.east { box-shadow: inset -6px 0 0 var(--hot); }
+.board.west { box-shadow: inset 6px 0 0 var(--hot); }
+
+.cell {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  color: transparent;
+  background: #000;
+}
+.cell.seen { background: var(--visited); color: #3a3a55; }
+.cell.lit { background: #ff8800; color: #1a0c00; }
+.cell.lit.dimmer { background: #c45e00; }
+.cell.wall.seen { background: #12121c; }
+.cell.wall.lit { background: #5a3208; color: #1a0c00; }
+.cell.door.lit { background: #ffcc33; }
+.cell.spiked { background: #f4f4f8; color: #111; }
+.cell.spiked.lit { background: #ffffff; }
+.cell.player { color: #041408; background: var(--ok); }
+.cell.ember { background: var(--amber); color: #000; animation: pulse 0.45s steps(2, end) infinite; }
+.cell.stalker { background: var(--hot); color: #1a0000; }
+.cell.stairs { color: var(--gold); }
+.cell.stairs.lit { background: #3a0808; color: var(--gold); }
+.cell.pickup { color: var(--gold); }
+.cell.ring { outline: 2px solid var(--hot); outline-offset: -2px; }
+
+@keyframes pulse {
+  50% { background: #ffcc00; }
+}
+
+.log {
+  min-height: 28px;
+  margin: 0;
+  color: var(--gold);
+  text-align: center;
+}
+.help {
+  margin: 0;
+  color: var(--mid);
+  font-size: 18px;
+  text-align: center;
+}
+
+.title {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 28px 8px;
+}
+.badge {
+  margin: 0 0 12px;
+  color: var(--gold);
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  line-height: 1.6;
+}
+h1 {
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: 28px;
+  line-height: 1.4;
+  color: var(--gold);
+}
+.x {
+  max-width: 46rem;
+  color: var(--ink);
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+.choices button {
+  text-align: left;
+  padding: 14px 12px 12px;
+  background: var(--blue);
+  box-shadow: inset 0 0 0 4px #000, 0 0 0 4px #fff, 0 0 0 8px var(--mid);
+}
+.choices button strong {
+  display: block;
+  margin-bottom: 8px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--gold);
+}
+.choices button span { color: var(--ink); }
+.choices button.static strong { color: var(--ok); }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.72);
+}
+.card {
+  width: min(640px, calc(100% - 32px));
+  padding: 22px 18px 16px;
+  background: #140206;
+  box-shadow: inset 0 0 0 4px #000, 0 0 0 4px var(--hot), 0 0 0 8px var(--gold);
+}
+.card.won {
+  background: #041408;
+  box-shadow: inset 0 0 0 4px #000, 0 0 0 4px var(--ok), 0 0 0 8px var(--gold);
+}
+.card h2 {
+  margin: 0 0 12px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gold);
+}
+.card p { margin: 0 0 8px; }
+
+.debug {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  width: min(420px, calc(100% - 24px));
+  max-height: 50vh;
+  overflow: auto;
+  padding: 10px;
+  background: #000;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 4px #000, 0 0 0 4px var(--hot);
+  z-index: 5;
+}
+.debug h3 {
+  margin: 0 0 8px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 8px;
+  color: var(--gold);
+}
+.debug pre {
+  white-space: pre-wrap;
+  font-family: "VT323", monospace;
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.debug button {
+  margin-right: 8px;
+  padding: 6px 8px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 8px;
+  color: #000;
+  background: var(--gold);
+}
+
+.build {
+  margin: 8px 0 0;
+  color: var(--mid);
+  font-size: 16px;
+}
+
+@media (max-width: 800px) {
+  .hud { grid-template-columns: 1fr; }
+  .sense { text-align: left; }
+  .choices { grid-template-columns: 1fr; }
+  .cell { width: 22px; height: 22px; font-size: 7px; }
+}

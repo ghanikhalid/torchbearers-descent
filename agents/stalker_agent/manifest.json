@@ -1,0 +1,38 @@
+{
+  "manifest_version": "1.0.0",
+  "config_version": "0.2.0-g2",
+  "agent_id": "blind_stalker_v1",
+  "name": "Torchbearer Blind Stalker Tactical Agent",
+  "role_type": "in_game_agent",
+  "owner": "Student (Tech Lead / Design Lead)",
+  "purpose": "Sensor-bounded hunter that tracks discarded torch embers and door-spike vibrations within a strict 5-tile Manhattan radius.",
+  "entrypoint": "src/agents/llm.ts",
+  "system_prompt_path": "agents/stalker_agent/system_prompt.md",
+  "schema_path": "agents/stalker_agent/turn_schema.json",
+  "fallback_entrypoint": "src/engine/sensory.ts#fallbackDecision",
+  "context_sources": [
+    "src/engine/sensory.ts#getBoundedPayload",
+    "src/engine/sensory.ts#payloadFor"
+  ],
+  "permissions": {
+    "allowed_tools": ["submit_stalker_turn"],
+    "prohibited_actions": [
+      "read_full_world_state",
+      "read_silent_player_coordinates",
+      "read_player_inventory",
+      "bypass_spiked_door",
+      "multi_tile_movement"
+    ]
+  },
+  "limits": {
+    "target_latency_p95_ms": 600,
+    "hard_timeout_ms": 1200,
+    "max_retries": 0,
+    "session_budget_usd": 0.005,
+    "hard_session_cap_usd": 0.02
+  },
+  "evaluation": {
+    "deterministic_suite": "npm run test:boundary",
+    "live_evaluation_suite": "npm run eval:stalker"
+  }
+}

@@ -1,6 +1,25 @@
 # Torchbearer’s Descent — Game Design Document (GDD)
 
-- **Document Version:** Initial (Gate 1 Concept Review)
+## Changes since G1 (November 27, 2026)
+
+Game agent position: in the game.
+
+The prototype confirmed the core loop on a playable build, `v0.2.0-g2`, config `0.2.0-g2`. A player lights a torch, walks a cleared corridor, drops an ember when the torch dies, hears the stalker, spikes the door behind them, and either reaches the stairs or is caught. The same corridor with static spawns leaves the vestibule quiet. That is the comparison from the Gate 1 pitch.
+
+What changed, and why:
+
+- The nine-room 20×20 floor does not fit between this review and Gold on December 5. The locked floor is six rooms on a 16×12 grid. The recording map is the first four of those rooms, in `src/content/proof.json`. Rooms 5 and 6, the torch niche and the spike cache, are in `src/content/ossuary.json`.
+- OQ1 is resolved for the prototype: footstep cues start at 6 tiles and the stalker's detection stays at 5. The deck already showed the cue outside the light, and a 3-tile torch with a 5-tile detector otherwise gives no reaction time.
+- OQ3 is resolved for the prototype: extinguishing a torch spends it. The ember is a decoy, not a pickup.
+- OQ2 stays at 6 ember turns. It has not been contradicted.
+- OQ4 is partly built and still open. Hammering a spike flashes a red 5-tile ring. Whether an outside player reads that ring and spends the spike is the open playtest question in `docs/PLAYTEST_LOG.md`.
+- The carried torch on these maps starts at 9 fuel, not 15, so the guided path drops the ember on the threshold during a two-minute run. Torch capacity, and any torch that is lit later, stays 15. That number lives in `config/balance.json` and the map files.
+- `R` stays "light a torch." A sealed run restarts with Enter, so R is not also the restart key.
+- The stalker's sentence of reasoning stays in the trace. It is not drawn on the playfield.
+
+The sections below are the Gate 1 text. Where they disagree with this section, this section is the current design.
+
+- **Document Version:** Update (Gate 2 / Gate 3, November 27, 2026). The Gate 1 body is retained below.
 - **Date:** November 15, 2026
 - **Accountable Owner:** Student (Design Lead Role; retaining Creative Director & Executive Producer approval)
 - **Gate Approver:** Instructor

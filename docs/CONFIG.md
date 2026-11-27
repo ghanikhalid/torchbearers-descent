@@ -1,6 +1,23 @@
 # Torchbearer’s Descent — Agent Configuration Document
 
-- **Document Version:** Initial (`v0.1.0-G1` — Gate 1 Concept Review)
+## Changes since G1 (November 27, 2026)
+
+Game agent position: in the game.
+
+The Blind Stalker is still the in-game agent. The executable manifest is `agents/stalker_agent/manifest.json` at config `0.2.0-g2`. The live call is `src/agents/llm.ts`. The browser posts the bounded payload to `/api/stalker-turn` on the Vite server. The key stays in `OPENAI_API_KEY` and never enters the client bundle.
+
+What the prototype confirmed:
+
+- `getBoundedPayload` does not receive the player or the inventory. `npm run test:boundary` covers a silent far player, a 5-tile ember, a 6-tile ember, and 100 random far layouts.
+- The model is called only when a hammer, a lit torch, or an ember is inside 5 tiles. A silent far player costs $0 and does not call the model.
+- A hung call is aborted. The default limit is 1200 ms. On failure the acoustic fallback steps toward the strongest in-range stimulus and the turn completes. `npm run test:fallback` covers timeout, an illegal step, a forced timeout, and the no-stimulus skip.
+- The committed live report is `logs/eval_reports/g2_live_eval.json`. On November 27 the machine had no `OPENAI_API_KEY`. Three stimulus trials recorded `no_credentials`, cost $0, and the fallback still stepped east toward an ember, east toward a hammer, and west away from a spiked door. The silent trial did not call the model. That is a failure of the live call and a pass of the fallback. It is not a pass of the model.
+
+The production team is two agents, not the eight skills proposed at G1. The lighter rule is the current one. The coverage map is `agent-team/coverage-map.md`.
+
+The sections below are the Gate 1 configuration. Where they disagree with this section, this section is the running configuration.
+
+- **Document Version:** Update (`0.2.0-g2`, November 27, 2026). The Gate 1 body is retained below.
 - **Date:** November 15, 2026
 - **Accountable Owner:** Student (Tech Lead & Design Lead Roles; retaining Executive Producer & Creative Director approval)
 - **Gate Approver:** Instructor

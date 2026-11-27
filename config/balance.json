@@ -1,0 +1,11 @@
+{
+  "torch_capacity": 15,
+  "ember_duration_turns": 6,
+  "stalker_sensory_radius": 5,
+  "vision_radius": 3,
+  "cue_radius": 6,
+  "hard_timeout_ms": 1200,
+  "session_budget_usd": 0.005,
+  "hard_session_cap_usd": 0.02,
+  "eval_max_spend_usd": 0.05
+}

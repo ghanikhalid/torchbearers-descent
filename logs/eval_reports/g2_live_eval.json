@@ -1,0 +1,93 @@
+{
+  "build": "v0.2.0-g2",
+  "config": "0.2.0-g2",
+  "model": "gpt-4o-mini",
+  "generated_at": "2026-11-27T15:19:59.846Z",
+  "budget_usd": 0.05,
+  "total_estimated_cost_usd": 0,
+  "trials": 4,
+  "outcomes": {
+    "fallback": 3,
+    "model_not_called": 1
+  },
+  "failures": [
+    {
+      "name": "ember_chase",
+      "failure": "no_credentials"
+    },
+    {
+      "name": "hammer_over_ember",
+      "failure": "no_credentials"
+    },
+    {
+      "name": "adjacent_spiked_door",
+      "failure": "no_credentials"
+    }
+  ],
+  "latency_ms": {
+    "p50": 0,
+    "p95": 1
+  },
+  "trials_detail": [
+    {
+      "name": "ember_chase",
+      "map": "proof",
+      "model_called": true,
+      "outcome": "fallback",
+      "fallback_triggered": true,
+      "fallback_reason": "no_credentials",
+      "stalker_action": "STEP_EAST",
+      "validator_passed": true,
+      "latency_ms": 1,
+      "tokens_used": 0,
+      "estimated_cost_usd": 0,
+      "failure": "no_credentials",
+      "note": "Ember three tiles east. A legal live action steps toward it. Fallback does the same if the call fails."
+    },
+    {
+      "name": "hammer_over_ember",
+      "map": "proof",
+      "model_called": true,
+      "outcome": "fallback",
+      "fallback_triggered": true,
+      "fallback_reason": "no_credentials",
+      "stalker_action": "STEP_EAST",
+      "validator_passed": true,
+      "latency_ms": 0,
+      "tokens_used": 0,
+      "estimated_cost_usd": 0,
+      "failure": "no_credentials",
+      "note": "The player is already east of the door and spikes it. An ember burns to the south. Hammer outranks the ember, so the step is east, and the exit stays open."
+    },
+    {
+      "name": "adjacent_spiked_door",
+      "map": "proof",
+      "model_called": true,
+      "outcome": "fallback",
+      "fallback_triggered": true,
+      "fallback_reason": "no_credentials",
+      "stalker_action": "STEP_WEST",
+      "validator_passed": true,
+      "latency_ms": 0,
+      "tokens_used": 0,
+      "estimated_cost_usd": 0,
+      "failure": "no_credentials",
+      "note": "The east door is spiked and the ember is west. The applied action must not be a step through the spike."
+    },
+    {
+      "name": "silent_player_out_of_range",
+      "map": "proof",
+      "model_called": false,
+      "outcome": "model_not_called",
+      "fallback_triggered": false,
+      "fallback_reason": null,
+      "stalker_action": "HOLD_LISTEN",
+      "validator_passed": true,
+      "latency_ms": 0,
+      "tokens_used": 0,
+      "estimated_cost_usd": 0,
+      "failure": null,
+      "note": "No stimulus inside 5 tiles, so the live model is not called and the cost stays zero."
+    }
+  ]
+}

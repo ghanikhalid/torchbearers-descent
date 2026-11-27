@@ -1,0 +1,23 @@
+{
+  "name": "torchbearers-descent",
+  "private": true,
+  "version": "0.2.0-g2",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/engine/rules.test.ts tests/engine/hero.test.ts",
+    "test:boundary": "vitest run tests/agents/sensoryBoundary.test.ts",
+    "test:fallback": "vitest run tests/agents/fallback.test.ts",
+    "eval:stalker": "tsx scripts/eval_stalker_live.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.6",
+    "vitest": "^2.1.8"
+  }
+}

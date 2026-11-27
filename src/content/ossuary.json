@@ -1,0 +1,30 @@
+{
+  "id": "ossuary",
+  "title": "Ossuary Vault",
+  "blurb": "Six rooms. The side crypts hide one torch and one spike. The stairs are east.",
+  "startFuel": 9,
+  "spares": 1,
+  "spikes": 2,
+  "rows": [
+    "################",
+    "#S..#....#.....#",
+    "#...#....#.....#",
+    "#@..D....D....>#",
+    "#...#....#.....#",
+    "#...#....#.....#",
+    "##D###D#########",
+    "#T..#I..########",
+    "#...#...########",
+    "################",
+    "################",
+    "################"
+  ],
+  "rooms": [
+    { "name": "Vestibule", "x0": 1, "y0": 1, "x1": 3, "y1": 5 },
+    { "name": "Cleared Corridor", "x0": 5, "y0": 1, "x1": 8, "y1": 5 },
+    { "name": "Threshold", "x0": 10, "y0": 1, "x1": 12, "y1": 5 },
+    { "name": "Reliquary", "x0": 13, "y0": 1, "x1": 14, "y1": 5 },
+    { "name": "Torch Niche", "x0": 1, "y0": 7, "x1": 3, "y1": 8 },
+    { "name": "Spike Cache", "x0": 5, "y0": 7, "x1": 7, "y1": 8 }
+  ]
+}

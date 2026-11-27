@@ -1,18 +1,50 @@
 # Torchbearer’s Descent
 
-**Single-Character Tactical Grid Survival & Stealth Dungeon-Crawler**  
-*AI in Practice: Game Design and Development — Gate 1 Concept Review (November 15, 2026)*
+Single-character tactical grid survival. You ration a torch through a dark crypt while a blind stalker follows the heat and the hammer-noise you leave behind.
 
-## The X
-*Torchbearer’s Descent* is rationing torches and door spikes through a pitch-black crypt while managing the dread of being hunted along your own cleared paths.
+**Build `v0.2.0-g2`. Config `0.2.0-g2`. Game agent position: in the game.**
 
-## Gate 1 Deliverables Index
-1. **[Interactive 8-Bit Gate 1 Pitch Deck (`deck/index.html`)](./deck/index.html)**
-2. **[Initial Game Design Document (`docs/GDD.md`)](./docs/GDD.md)** — Includes player/motivation hypothesis, core loop, mechanics, balance table, references, and marked Open Questions (`[OPEN QUESTION]`).
-3. **[Initial Configuration Document (`docs/CONFIG.md`)](./docs/CONFIG.md)** — Includes the 5-tile sensory boundary specification for the Blind Stalker agent, deterministic acoustic A* fallback, executable manifest (`v0.1.0-G1`), full 8-role Production Agent Team coverage map, and marked Open Questions.
-4. **[Initial Project Plan & Risk Register (`docs/PLAN.md`)](./docs/PLAN.md)** — Includes the G1–G5 Gate schedule, first tasks through Gate 2, 6-Dimension Risk Profile, compounding cause analysis, and Initial Risk Register.
+## Play
 
-## References & Asset Attribution
-- **Mechanic References (Clean-Room Implementations):** *Darkest Dungeon* (Red Hook Studios), *Alien: Isolation* (Creative Assembly), and *Brogue* (Brian Walker). No copyrighted code or assets used.
-- **Visual Assets:** [Kenney 1-Bit Pack](https://kenney.nl/assets/1-bit-pack) by Kenney Vleugels — **CC0 1.0 Universal (Public Domain)**.
-- **Audio Assets:** Procedural 8-bit sound effects generated via [JSFXR](https://sfxr.me/) — **CC0 / MIT Public Domain**.
+```sh
+npm install
+npm run dev
+```
+
+Open http://localhost:5173/. Arrow keys or WASD move. Period waits. R lights a torch. E drops the torch as an ember. Space, then a direction, spikes a door. Backtick opens the turn trace. Enter leaves the end card.
+
+The title screen has the live stalker and the static spawns, on the four-room proof corridor and on the six-room ossuary. Static spawns do not chase. The live mode calls the model only when a sound or a heat source is inside five tiles, and uses the acoustic fallback if the call fails. Put `OPENAI_API_KEY` in an untracked `.env` if you want the live call. See `.env.example`. The key is read by the dev server, not by the page.
+
+## Check
+
+```sh
+npm test
+npm run test:unit
+npm run test:boundary
+npm run test:fallback
+npm run eval:stalker
+npm run build
+```
+
+CI on every pull request runs the unit, boundary, and fallback suites and the build. It does not call the model. The live report is committed at `logs/eval_reports/g2_live_eval.json` and includes failed trials.
+
+## Where the review materials are
+
+- Recording script: `docs/RECORDING.md`
+- Game design document, with Changes since G1: `docs/GDD.md`
+- Configuration, with Changes since G1: `docs/CONFIG.md`
+- Gate 1 plan, with the rating changes: `docs/PLAN.md`
+- G3 scope lock, tasks through Gold, PPP, and the Risk Register: `docs/SCOPE_LOCK.md`
+- Coverage map: `agent-team/coverage-map.md`
+- Handoff and the decision on it: `agent-team/handoffs/2026-11-27-filter-review.md`
+- Reviewer gap: `agent-team/gaps/reviewer-cannot-play.md`
+- Playtest log: `docs/PLAYTEST_LOG.md`
+- Tracker: GitHub issue "G3 scope lock" in this repository
+- Gate decisions: GitHub issue "Gate decisions"
+- Pitch deck from Gate 1: `deck/index.html`
+- CI: `.github/workflows/ci.yml`
+- In-game agent manifest: `agents/stalker_agent/manifest.json`
+
+## References
+
+Mechanic references are clean-room: Darkest Dungeon (Red Hook Studios), Alien: Isolation (Creative Assembly), and Brogue (Brian Walker). No copyrighted code or assets. The screen uses the Gate 1 deck's palette rather than a tileset. Kenney's 1-Bit Pack and JSFXR remain CC0 references and are not in this build.

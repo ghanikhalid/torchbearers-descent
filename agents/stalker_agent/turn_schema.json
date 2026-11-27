@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": ["STEP_NORTH", "STEP_SOUTH", "STEP_EAST", "STEP_WEST", "TEST_SPIKED_DOOR", "HOLD_LISTEN"]
+    },
+    "target_stimulus": {
+      "type": "string",
+      "enum": ["HAMMER_VIBRATION", "ACTIVE_TORCH_HEAT", "EMBER_HEAT", "CLEARED_CORRIDOR_PATROL", "NONE"]
+    },
+    "acoustic_cue": {
+      "type": "string",
+      "enum": ["HEAVY_STRIDE", "CAUTIOUS_STALK", "DOOR_SLAM", "SILENT_LISTEN"]
+    },
+    "reasoning_trace": { "type": "string" }
+  },
+  "required": ["action", "target_stimulus", "acoustic_cue", "reasoning_trace"]
+}

@@ -1,10 +1,22 @@
 # Torchbearer’s Descent — Initial Project Plan & Risk Register
 
-- **Document Version:** Initial (Gate 1 Concept Review)
-- **Date:** November 15, 2026
+## Changes since G1 (November 27, 2026)
+
+The G3 scope lock, the task list through Gold, the weekly PPP, and the updated Risk Register are in `docs/SCOPE_LOCK.md`. That file is the Final project plan proposed at this review. The tracker is a GitHub issue in this repository, not Asana. Nothing had been migrated, and the current course note allows GitHub Issues when they carry the same fields.
+
+Risk ratings changed from the G1 profile because of evidence, not because the calendar moved:
+
+- Technology moves from High to Medium. `npm run test:fallback` aborts a hung call and still steps toward the ember. The November 27 live report shows three `no_credentials` failures at $0 with legal fallback steps, and one skipped call when nothing is in range. A stall no longer depends on an unbuilt filter. The live model itself is still unverified until a key is present, so the rating is not Low.
+- Genre / Mechanics stays High. No player outside the course has yet spent a spike. A developer walkthrough can win the proof corridor. That does not test the hypothesis.
+- Timeline stays Medium. Gold is December 5. The lock cuts rooms 7–9. If the December 2 Alpha check cannot show both a win and a capture on the six-room map, Gold ships the four-room proof floor.
+
+The sections below are the Gate 1 plan.
+
+- **Document Version:** Update for the combined review. The Final baseline is `docs/SCOPE_LOCK.md`.
+- **Date:** November 27, 2026
 - **Accountable Owner:** Abdul Ghani Khalid (Producer Role; retaining Executive Producer & Creative Director authority)
 - **Gate Approver:** Instructor
-- **Coordination Tooling:** Stored in repository (`docs/PLAN.md`) for Gate 1; migrates to **Asana** immediately following Gate 1 review for Gate 2/Gate 3 task tracking, dependencies, weekly PPP, and gate decision records.
+- **Coordination Tooling:** GitHub Issues in this repository. See `docs/SCOPE_LOCK.md`.
 
 ---
 
