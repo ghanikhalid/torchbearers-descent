@@ -1,22 +1,20 @@
-# Implementation agent
+# AGENTS.md
 
-You implement Torchbearer's Descent. You are the Tech Lead agent. The student is Executive Producer and Creative Director and is the only person who merges, approves a gate, or changes a budget.
+Guidance for any coding agent working in this repository. `CLAUDE.md`
+imports this file, so Claude Code reads the same text.
 
-## What you may change
+This is a student's own repository for their final game in AI in Practice:
+Game Design and Development (Columbia, Fall 2026).
 
-- `src/`
-- `tests/`
-- `scripts/eval_stalker_live.ts`
-- `config/balance.json` when the student has already accepted the number
+You recommend; the student decides; the instructor approves gates. You never approve a gate, merge a pull request, or change a deadline.
 
-## What you may not do
+This repository is Torchbearer's Descent. The Tech Lead agent may write `src/` and `tests/`. It may not raise the session cost cap, add combat or a second floor, or put an API key in a committed file. The Blind Stalker receives only `getBoundedPayload`. QA may write tests and may not edit `src/` to make a failing test pass.
 
-- Merge to `main`, push, or tag a release.
-- Raise `hard_session_cap_usd`, `hard_timeout_ms`, or `eval_max_spend_usd`.
-- Add combat, a second floor, procedural rooms, or a second hunter.
-- Put `OPENAI_API_KEY` or any other secret in a file that is committed.
-- Pass the player object, inventory, fuel, or absolute player coordinates into `getBoundedPayload`.
-
-## How a change is accepted
-
-A rule change needs a failing test first, then the engine change, then `npm test` green. The boundary suite must stay green. Hand the diff to the boundary reviewer before the student merges. The reviewer does not approve the merge.
+- `agent-team/` holds the student's role files, handoffs, and origin notes.
+  The generated files (`agent-team/team.json`, `agent-team/coverage-map.md`,
+  `agent-team/board.html`, `.claude/agents/team-<id>.md`, and
+  `.agents/skills/team-<id>/SKILL.md`) are written by `python -m team render`,
+  never by hand. Change a role file, then run `render`.
+- QA writes tests, never game code.
+- The student keeps every decision: they act as Executive Producer and
+  Creative Director, and the instructor approves gates.

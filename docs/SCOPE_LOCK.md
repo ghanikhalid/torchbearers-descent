@@ -42,7 +42,7 @@ Proposed November 27, 2026. This becomes the baseline if G3 is approved. Later c
 
 ## Weekly PPP (November 27, 2026)
 
-- **Progress:** The proof corridor and the ossuary both run. Twenty deterministic tests pass. CI is `.github/workflows/ci.yml`. The live eval was run with no API key and records three credential failures plus one skipped call, cost $0.
+- **Progress:** The proof corridor and the ossuary both run. Twenty deterministic tests pass. CI is `.github/workflows/final.yml`. The live eval was run with no API key and records three credential failures plus one skipped call, cost $0.
 - **Plans:** An outside player on the proof corridor before the Saturday post. After the gate decision, T7 through T10.
 - **Problems:** No `OPENAI_API_KEY` on the machine that ran the eval, so the model is not yet shown choosing a step. The fallback is. The external playtest has not happened. I need someone outside the course, and I need to record the three-to-five minute narration myself.
 

@@ -1,4 +1,4 @@
-# Torchbearer’s Descent
+# Torchbearer's Descent
 
 Single-character tactical grid survival. You ration a torch through a dark crypt while a blind stalker follows the heat and the hammer-noise you leave behind.
 
@@ -24,9 +24,10 @@ npm run test:boundary
 npm run test:fallback
 npm run eval:stalker
 npm run build
+python3 -m team validate
 ```
 
-CI on every pull request runs the unit, boundary, and fallback suites and the build. It does not call the model. The live report is committed at `logs/eval_reports/g2_live_eval.json` and includes failed trials.
+`.github/workflows/final.yml` runs the team checks, `npm test`, and `npm run build` on every pull request. It does not call the model. The live report is committed at `logs/eval_reports/g2_live_eval.json` and includes failed trials. After any edit under `agent-team/roles/` or `agent-team/handoffs/`, run `python3 -m team render` and commit the files it writes.
 
 ## Where the review materials are
 
@@ -36,13 +37,13 @@ CI on every pull request runs the unit, boundary, and fallback suites and the bu
 - Gate 1 plan, with the rating changes: `docs/PLAN.md`
 - G3 scope lock, tasks through Gold, PPP, and the Risk Register: `docs/SCOPE_LOCK.md`
 - Coverage map: `agent-team/coverage-map.md`
-- Handoff and the decision on it: `agent-team/handoffs/2026-11-27-filter-review.md`
+- Handoff and the decision on it: `agent-team/handoffs/2026-11-27-tech-to-qa.md`
 - Reviewer gap: `agent-team/gaps/reviewer-cannot-play.md`
 - Playtest log: `docs/PLAYTEST_LOG.md`
 - Tracker: GitHub issue "G3 scope lock" in this repository
 - Gate decisions: GitHub issue "Gate decisions"
 - Pitch deck from Gate 1: `deck/index.html`
-- CI: `.github/workflows/ci.yml`
+- CI: `.github/workflows/final.yml`
 - In-game agent manifest: `agents/stalker_agent/manifest.json`
 
 ## References

@@ -1,12 +1,18 @@
 # Coverage map
 
-One line per development role. The in-game Blind Stalker is not one of these roles.
+| Role | Covered by | Artifact | Purpose | Tools | Writes | Outputs | Handoffs | Status | Approval boundary |
+|---|---|---|---|---|---|---|---|---|---|
+| producer | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| design | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| tech | agent | .claude/agents/team-tech.md, .agents/skills/team-tech/SKILL.md | The tech lead makes the game run reliably: systems, the in-game agent's interface, builds, tests, and deployment. | Read, Grep, Glob, Edit, Write, Bash | game code and tests, handoff notes | technical risk per concept; Initial Configuration Document; feasibility and agent boundary; build status; playable build; build to share with a playtester; first playable and traces; integration and deployment check; integration estimate; Update Configuration Document; Alpha and Beta status; fixes to verify; Alpha build; Final Configuration Document; release build; tagged Gold candidate; build notes; engineering section of the AAR | producer, student, qa, release, bi, design, art, narrative | tailored | You recommend; the student decides; the instructor approves gates. You never approve a gate, merge a pull request, or change a deadline. |
+| art | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| narrative | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| qa | agent | .claude/agents/team-qa.md, .agents/skills/team-qa/SKILL.md | QA checks what the game does against what it should do, reproduces failures so someone else can see them, and verifies fixes. | Read, Grep, Glob, Bash | tests and handoff notes | early failure cases; failure cases; reproducible failures; open blockers; defect summary; test plan; verification plan; triaged bug list with severities; triaged bugs; bug counts by severity; release check results; verified-fix record; QA notes for the AAR | producer, student, tech | tailored | You recommend; the student decides; the instructor approves gates. You never approve a gate, merge a pull request, or change a deadline. |
+| bi | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| release | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
-- **Producer:** I do this myself. The scope lock is `docs/SCOPE_LOCK.md`.
-- **Design Lead:** I do this myself. The current rules are the Changes since G1 section of `docs/GDD.md`.
-- **Tech Lead:** Implementation agent, `AGENTS.md`. It may write `src/` and `tests/`. It cannot merge or raise the cost cap.
-- **Art Lead:** I do this myself, using the Gate 1 deck palette in `deck/index.html` and `src/style.css`.
-- **Narrative and Audio:** I do this myself. The Gold scope is the HUD lines and three synthesized cues. There is no dialogue.
-- **QA:** Boundary reviewer, `.claude/agents/boundary-reviewer.md`. Read-only. It cannot edit the engine to make a test pass.
-- **Business Intelligence:** I do this myself. The live report is `logs/eval_reports/g2_live_eval.json`, including failed trials.
-- **Publishing and Release:** I do this myself. Run instructions are in `README.md`.
+Warnings:
+
+- floor: 2 agents and 0 origin notes; G4 needs 3 and 1
+
+Agents: 2 of 3 by G4. Origin notes: 0 of 1 by G4.
