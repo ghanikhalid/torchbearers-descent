@@ -13,10 +13,14 @@ What changed, and why:
 - OQ3 is resolved for the prototype: extinguishing a torch spends it. The ember is a decoy, not a pickup.
 - OQ2 stays at 6 ember turns. It has not been contradicted.
 - OQ4 is partly built and still open. Hammering a spike flashes a red 5-tile ring. Whether an outside player reads that ring and spends the spike is the open playtest question in `docs/PLAYTEST_LOG.md`.
-- The carried torch on these maps starts at 9 fuel, not 15, so the guided path drops the ember on the threshold during a two-minute run. Torch capacity, and any torch that is lit later, stays 15. That number lives in `config/balance.json` and the map files.
+- The ossuary starts the carried torch at 9 fuel. The proof floor starts it at 11, because the hall turns and a nine-step walk east no longer reaches the stairs. Torch capacity, and any torch that is lit later, stays 15. Those numbers live in `config/balance.json` and the map files.
 - `R` stays "light a torch." A sealed run restarts with Enter, so R is not also the restart key.
 - The stalker's sentence of reasoning stays in the trace. It is not drawn on the playfield.
 - The live model is `gemini-3.5-flash-lite`. The key stays in an untracked `.env`. Tiles are Kenney's CC0 1-Bit Pack, in `public/sprites/kenney-1bit.png`.
+- The proof floor bends. Seven steps east hit a wall. The way on is south, through the bend door, then east. Holding the right arrow does not reach the stairs.
+- A spiked door holds for two hunter thuds, then breaks. The first thud says the door holds. The second removes the spike, and the hunter can step through on a later turn. Waiting beside a door you just spiked gets you caught. Spiking the only door out of the vestibule still ends the run at once, because that check happens when you spike, before the hunter can break the door.
+- The title lists the four modes and the controls. After a live turn the corner reads GEMINI when the model chose the step, FALLBACK plus the reason when it did not, or QUIET when nothing was inside 5 tiles. Static always reads STATIC. Backtick shows the raw response, latency, and cost.
+- Decorative floor sprites were removed. Walls, doors, the player, the hunter, embers, pickups, and the stairs stay.
 
 The sections below are the Gate 1 text. Where they disagree with this section, this section is the current design.
 

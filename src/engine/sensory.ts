@@ -310,14 +310,27 @@ export function decisionIsValid(state: GameState, raw: unknown): raw is StalkerD
   return passable(state, n.x, n.y);
 }
 
-export function applyStalkerAction(state: GameState, decision: StalkerDecision): void {
-  if (decision.action === "HOLD_LISTEN") return;
-  if (decision.action === "TEST_SPIKED_DOOR") return;
+export function applyStalkerAction(state: GameState, decision: StalkerDecision): "thud" | "break" | null {
+  if (decision.action === "HOLD_LISTEN") return null;
+  if (decision.action === "TEST_SPIKED_DOOR") {
+    const door = DIRS.map((dir) => neighbor(state.stalker.x, state.stalker.y, dir)).find(
+      (n) => inBounds(state, n.x, n.y) && isSpiked(state, n.x, n.y),
+    );
+    if (!door) return null;
+    const id = keyOf(door.x, door.y);
+    const hits = (state.spikeHits[id] ?? 0) + 1;
+    state.spikeHits[id] = hits;
+    if (hits < 2) return "thud";
+    state.spiked = state.spiked.filter((tile) => tile !== id);
+    delete state.spikeHits[id];
+    return "break";
+  }
   const dir = STEP_TO_DIR[decision.action];
   const n = neighbor(state.stalker.x, state.stalker.y, dir);
-  if (!passable(state, n.x, n.y)) return;
+  if (!passable(state, n.x, n.y)) return null;
   state.stalker.x = n.x;
   state.stalker.y = n.y;
+  return null;
 }
 
 export function exitReachable(state: GameState): boolean {

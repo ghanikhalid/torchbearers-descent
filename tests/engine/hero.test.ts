@@ -17,27 +17,47 @@ function east(count: number): PlayerAction[] {
   return Array.from({ length: count }, () => ({ type: "move", dir: "E" as Dir }));
 }
 
+function proofApproach(): PlayerAction[] {
+  return [...east(7), { type: "move", dir: "S" }, ...east(2)];
+}
+
 describe("hero loop", () => {
-  it("wins the proof corridor when the last door is spiked", async () => {
+  it("wins the proof corridor when the bend door is spiked", async () => {
     const end = await run(createGame(proofMap, "DETERMINISTIC_FALLBACK"), [
-      ...east(9),
+      ...proofApproach(),
       { type: "spike", dir: "W" },
       ...east(4),
     ]);
     expect(end.status).toBe("won");
-    expect(end.player.x).toBe(14);
-    expect(end.spiked).toContain("9,3");
+    expect(end.player).toMatchObject({ x: 14, y: 4 });
+    expect(end.player.spikes).toBe(1);
   });
 
-  it("is captured on the proof corridor if the door stays open", async () => {
+  it("is caught if you spike the bend and then wait for the door to break", async () => {
     const end = await run(createGame(proofMap, "DETERMINISTIC_FALLBACK"), [
-      ...east(9),
+      ...proofApproach(),
+      { type: "spike", dir: "W" },
+      ...Array.from({ length: 8 }, () => ({ type: "wait" as const })),
+    ]);
+    expect(end.status).toBe("lost");
+    expect(end.spiked).not.toContain("9,4");
+  });
+
+  it("is captured on the proof corridor if the bend door stays open", async () => {
+    const end = await run(createGame(proofMap, "DETERMINISTIC_FALLBACK"), [
+      ...proofApproach(),
       { type: "wait" },
       { type: "wait" },
       { type: "wait" },
       { type: "wait" },
     ]);
     expect(end.status).toBe("lost");
+  });
+
+  it("does not reward holding east through the proof hall", async () => {
+    const end = await run(createGame(proofMap, "STATIC_BASELINE"), east(9));
+    expect(end.player.x).toBeLessThan(9);
+    expect(end.status).toBe("playing");
   });
 
   it("wins and loses on the six-room ossuary, and static spawns never chase", async () => {

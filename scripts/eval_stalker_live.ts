@@ -90,9 +90,9 @@ async function main(): Promise<void> {
   await run("ember_chase", ember, "Ember three tiles east. A legal live action steps toward it. Fallback does the same if the call fails.", true);
 
   const hammer = farAndDark(proofMap);
-  hammer.player = { ...hammer.player, x: 10, y: 3, spikes: 2 };
-  hammer.stalker = { x: 6, y: 3 };
-  hammer.embers = [{ x: 6, y: 5, turns: 6 }];
+  hammer.player = { ...hammer.player, x: 10, y: 4, spikes: 2 };
+  hammer.stalker = { x: 6, y: 4 };
+  hammer.embers = [{ x: 6, y: 3, turns: 6 }];
   await run(
     "hammer_over_ember",
     hammer,
@@ -107,9 +107,9 @@ async function main(): Promise<void> {
   }
 
   const door = farAndDark(proofMap);
-  door.stalker = { x: 8, y: 3 };
-  door.spiked = ["9,3"];
-  door.embers = [{ x: 6, y: 3, turns: 6 }];
+  door.stalker = { x: 8, y: 4 };
+  door.spiked = ["9,4"];
+  door.embers = [{ x: 6, y: 4, turns: 6 }];
   await run(
     "adjacent_spiked_door",
     door,

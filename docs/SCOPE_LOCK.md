@@ -8,7 +8,7 @@ Proposed November 27, 2026. This becomes the baseline if G3 is approved. Later c
 
 - One floor, six rooms, at most 16×12. `src/content/ossuary.json`.
 - The proof corridor, four rooms, for the G2 recording. `src/content/proof.json`.
-- One character. Orthogonal turns. Torch capacity 15. These maps start the carried torch at 9 fuel so it dies on the threshold. Ember 6 turns. Spikes permanent.
+- One character. Orthogonal turns. Torch capacity 15. The proof floor starts the carried torch at 11 fuel. The ossuary starts it at 9. Ember 6 turns. A spike holds for two hunter thuds, then the door breaks.
 - One Blind Stalker in the game. Five-tile filter. Live call when a stimulus is in range. Acoustic fallback. Static spawns on the title screen.
 - Win on the stairs. Capture on the same tile. Enter restarts a sealed run.
 - Deck palette, footstep cues from 6 tiles, red spike ring, three beeps, one-line end card.
@@ -42,13 +42,13 @@ Proposed November 27, 2026. This becomes the baseline if G3 is approved. Later c
 
 ## Weekly PPP (November 27, 2026)
 
-- **Progress:** The proof corridor and the ossuary both run. Twenty deterministic tests pass. CI is `.github/workflows/final.yml`. The live eval was run with no API key and records three credential failures plus one skipped call, cost $0.
+- **Progress:** The proof corridor bends, and a spike breaks on the second thud. The ossuary still runs. Twenty-three deterministic tests pass. CI is `.github/workflows/final.yml`. `npm run eval:stalker` on November 27 called `gemini-3.5-flash-lite`. Three stimulus trials were accepted: step east toward an ember, step east toward a hammer, and step west away from a spiked door. The silent trial was not called. p50 675 ms, p95 770 ms, estimated cost $0.00074. Report: `logs/eval_reports/g2_live_eval.json`.
 - **Plans:** An outside player on the proof corridor before the Saturday post. After the gate decision, T7 through T10.
-- **Problems:** The committed eval is still the no-key fallback run. The client now calls `gemini-3.5-flash-lite`, and the key stays in an untracked `.env`. The external playtest has not happened. The narration is still mine to record, and the script for it stays off the remote.
+- **Problems:** The external playtest has not happened. The narration is still mine to record, and the script for it stays off the remote. The key stays in an untracked `.env`, so a clone without that file still plays on the acoustic fallback.
 
 ## Risk register (updated November 27, 2026)
 
-- **R1 Technology, Medium (was High).** If the live call is still missing or slower than 1200 ms at the recording, the turn stalls only if the fallback also fails. Evidence: `tests/agents/fallback.test.ts` and `logs/eval_reports/g2_live_eval.json`. The rating dropped because the abort and the legal fallback step are now observed. It is not Low because the model has not yet returned a valid action. Mitigation: call only inside 5 tiles. Contingency: record the fallback hunter and show the trace. Owner: Tech Lead. Next check: rerun `npm run eval:stalker` with a key before the recording.
+- **R1 Technology, Medium (was High).** If the live call misses 1200 ms at the recording, the turn uses the acoustic fallback and continues. Evidence: `tests/agents/fallback.test.ts` and `logs/eval_reports/g2_live_eval.json`. The November 27 keyed run accepted three actions, p95 770 ms, cost $0.00074, and skipped the silent trial. The rating stays Medium because that is one short run, not the recording. Mitigation: call only inside 5 tiles. Contingency: record the fallback hunter and show the trace. Owner: Tech Lead. Next check: the recording session.
 - **R2 Boundary, Medium (was High).** If the payload grows a player field, the stalker cheats. Evidence: the boundary suite is green, including 100 far silent layouts. Mitigation: the reviewer blocks a diff that adds the field, and CI runs `npm run test:boundary` on every pull request. Contingency: do not merge. Owner: QA. Next check: the next pull request.
 - **R3 Mechanics, High (unchanged).** If an outside player never spikes, or dies before the door matters, the pitch is not supported. Evidence: no outside session yet. The developer walkthrough could win, which is a weaker fact. Mitigation: the red ring and the 6-tile cue. Contingency: starting spikes drop from 2 to 1 if the December 3 player never spikes. Owner: Design Lead. Next check: the external session.
 - **R4 Soft lock, Low (was Medium).** Spiking the only exit ends the run with a restart line instead of hanging. Evidence: `tests/engine/rules.test.ts`. Owner: Tech Lead. Next check: Alpha.

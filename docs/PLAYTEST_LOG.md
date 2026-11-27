@@ -24,6 +24,10 @@ Interpretation, separate from those actions: the loop can be finished, and the s
 
 **Change from that observation:** the HUD mode line no longer reads `LIVE STALKER` in a column that cut it off. It reads `LIVE` or `STATIC` and the build id. Files: `src/main.ts`, `src/style.css`.
 
+That walkthrough is the straight hall, before the bend and before a spike could break. It is not a play of the current floor.
+
+Later the same day, still not an outside player, I started **Live stalker** on the bent floor and stepped east. The corner read `GEMINI · model chose this step`. `npm run eval:stalker` then accepted three stimulus actions from `gemini-3.5-flash-lite` and did not call the model on the silent trial. Estimated cost $0.00074. File: `logs/eval_reports/g2_live_eval.json`.
+
 ## External session
 
 Not run yet. Do not invent it. When someone outside the course plays, fill these lines and do not edit the actions after the fact.

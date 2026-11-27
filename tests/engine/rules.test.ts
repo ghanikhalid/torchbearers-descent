@@ -27,11 +27,11 @@ describe("torch, spike, and map rules", () => {
 
   it("burns one fuel per lit turn and drops a six-turn ember at zero", async () => {
     let state = createGame(proofMap, "STATIC_BASELINE");
-    expect(state.player.fuel).toBe(9);
+    expect(state.player.fuel).toBe(proofMap.startFuel);
     state = await move(state, "E");
-    expect(state.player.fuel).toBe(8);
+    expect(state.player.fuel).toBe(proofMap.startFuel - 1);
     expect(state.embers).toHaveLength(0);
-    for (let i = 0; i < 8; i += 1) state = await move(state, "E");
+    for (let i = 0; i < proofMap.startFuel - 1; i += 1) state = await takeTurn(state, { type: "wait" });
     expect(state.player.lit).toBe(false);
     expect(state.player.fuel).toBe(0);
     expect(state.embers[0]).toMatchObject({ x: state.player.x, y: state.player.y, turns: 6 });
@@ -88,6 +88,23 @@ describe("torch, spike, and map rules", () => {
     state = await move(state, "S");
     state = await move(state, "W");
     expect(state.player.spikes).toBe(3);
+  });
+
+  it("breaks a spiked door on the second thud", async () => {
+    let state = createGame(proofMap, "DETERMINISTIC_FALLBACK");
+    state.player = { ...state.player, x: 10, y: 4, lit: true, fuel: 6 };
+    state.stalker = { x: 8, y: 4 };
+    state.spiked = ["9,4"];
+    state.spikeHits = {};
+    state = await takeTurn(state, { type: "wait" });
+    expect(state.message).toContain("THUD 1/2");
+    expect(state.spiked).toContain("9,4");
+    expect(state.spikeHits["9,4"]).toBe(1);
+    state = await takeTurn(state, { type: "wait" });
+    expect(state.message).toContain("THUD 2/2");
+    expect(state.spiked).not.toContain("9,4");
+    state = await takeTurn(state, { type: "wait" });
+    expect(state.stalker.x).toBeGreaterThan(8);
   });
 
   it("treats a voluntary extinguish as a spent decoy", async () => {

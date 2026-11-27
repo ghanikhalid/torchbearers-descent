@@ -1,23 +1,24 @@
 {
   "id": "proof",
   "title": "Proof Corridor",
-  "blurb": "Four rooms. Burn the torch out on the threshold, then spend a spike.",
-  "startFuel": 9,
+  "blurb": "Four rooms. The hall turns. A spike holds for two hits.",
+  "startFuel": 11,
   "spares": 1,
   "spikes": 2,
   "rows": [
     "################",
-    "#S..#....#.....#",
-    "#...#....#.....#",
-    "#@..D....D....>#",
-    "#...#....#.....#",
-    "#...#....#.....#",
+    "#S..#....#######",
+    "#...#....#######",
+    "#@..D....#######",
+    "#...#....D....>#",
+    "################",
+    "################",
     "################"
   ],
   "rooms": [
-    { "name": "Vestibule", "x0": 1, "y0": 1, "x1": 3, "y1": 5 },
-    { "name": "Cleared Corridor", "x0": 5, "y0": 1, "x1": 8, "y1": 5 },
-    { "name": "Threshold", "x0": 10, "y0": 1, "x1": 12, "y1": 5 },
-    { "name": "Reliquary", "x0": 13, "y0": 1, "x1": 14, "y1": 5 }
+    { "name": "Vestibule", "x0": 1, "y0": 1, "x1": 3, "y1": 4 },
+    { "name": "Upper Hall", "x0": 5, "y0": 1, "x1": 8, "y1": 3 },
+    { "name": "Bend", "x0": 5, "y0": 4, "x1": 8, "y1": 4 },
+    { "name": "Reliquary", "x0": 10, "y0": 4, "x1": 14, "y1": 4 }
   ]
 }

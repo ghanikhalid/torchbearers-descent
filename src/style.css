@@ -152,6 +152,7 @@ button { cursor: pointer; }
 .cell.wall.seen { background: #12121c; }
 .cell.wall.lit { background: #5a3208; color: #1a0c00; }
 .cell.door.lit { background: #ffcc33; }
+.cell.cracked { box-shadow: inset 0 0 0 3px var(--hot); }
 .cell.spiked { background: #f4f4f8; color: #111; }
 .cell.spiked.lit { background: #ffffff; }
 .cell.player { box-shadow: inset 0 0 0 2px var(--ok); }
@@ -178,6 +179,19 @@ button { cursor: pointer; }
   font-size: 18px;
   text-align: center;
 }
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 16px;
+  max-width: 760px;
+  margin: 14px auto 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: 20px;
+  text-align: left;
+}
+.controls b { color: var(--gold); font-weight: normal; margin-right: 6px; }
 
 .title {
   max-width: 920px;
@@ -294,6 +308,6 @@ h1 {
 @media (max-width: 800px) {
   .hud { grid-template-columns: 1fr; }
   .sense { text-align: left; }
-  .choices { grid-template-columns: 1fr; }
+  .choices, .controls { grid-template-columns: 1fr; }
   .board { --tile: 16px; --step: 17px; --sheet-w: 832px; --sheet-h: 373px; }
 }

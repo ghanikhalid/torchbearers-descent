@@ -77,6 +77,7 @@ export function createGame(map: MapFile, mode: Mode): GameState {
     embers: [],
     pickups,
     spiked: [],
+    spikeHits: {},
     trail: [],
     seen: [],
     turn: 0,
@@ -138,7 +139,9 @@ export async function takeTurn(prev: GameState, action: PlayerAction, opts: Turn
   } else if (action.type === "spike") {
     const n = neighbor(state.player.x, state.player.y, action.dir);
     state.player.spikes -= 1;
-    state.spiked.push(keyOf(n.x, n.y));
+    const spikedId = keyOf(n.x, n.y);
+    state.spiked.push(spikedId);
+    state.spikeHits[spikedId] = 0;
     hammer = { x: n.x, y: n.y };
     state.spikeRing = { x: n.x, y: n.y };
     state.message = "You hammer an iron spike. The clang carries.";
@@ -172,14 +175,17 @@ export async function takeTurn(prev: GameState, action: PlayerAction, opts: Turn
     return state;
   }
 
-  const slammed = await resolveStalker(state, hammer, opts);
+  const impact = await resolveStalker(state, hammer, opts);
   tickEmbers(state, embersAlreadyThere);
   state.turn += 1;
   reveal(state);
   if (sameTile(state.player, state.stalker)) return lose(state);
   state.sense = describeSense(state);
-  if (slammed) {
-    state.message = `${state.message} [THUD! DOOR HELD]`;
+  if (impact === "thud") {
+    state.message = `${state.message} [THUD 1/2. THE DOOR HOLDS]`;
+    state.sfx.push("thud");
+  } else if (impact === "break") {
+    state.message = `${state.message} [THUD 2/2. THE DOOR SPLINTERS]`;
     state.sfx.push("thud");
   }
   return state;
@@ -209,10 +215,10 @@ async function resolveStalker(
   state: GameState,
   hammer: { x: number; y: number } | null,
   opts: TurnOptions,
-): Promise<boolean> {
+): Promise<"thud" | "break" | null> {
   if (state.mode === "STATIC_BASELINE") {
     state.lastTrace = traceOf(state, null, null, true, false, null, 0, 0, 0, "STATIC_HOLD");
-    return false;
+    return null;
   }
 
   const payload = payloadFor(state, hammer);
@@ -274,7 +280,7 @@ async function resolveStalker(
     }
   }
 
-  applyStalkerAction(state, decision);
+  const impact = applyStalkerAction(state, decision);
   state.lastTrace = traceOf(
     state,
     payload,
@@ -287,7 +293,7 @@ async function resolveStalker(
     cost,
     decision.action,
   );
-  return decision.action === "TEST_SPIKED_DOOR";
+  return impact;
 }
 
 async function runDecider(decide: Decider, payload: BoundedPayload, timeoutMs: number): Promise<ModelResult> {

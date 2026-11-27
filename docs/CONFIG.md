@@ -11,7 +11,8 @@ What the prototype confirmed:
 - `getBoundedPayload` does not receive the player or the inventory. `npm run test:boundary` covers a silent far player, a 5-tile ember, a 6-tile ember, and 100 random far layouts.
 - The model is called only when a hammer, a lit torch, or an ember is inside 5 tiles. A silent far player costs $0 and does not call the model.
 - A hung call is aborted. The default limit is 1200 ms. On failure the acoustic fallback steps toward the strongest in-range stimulus and the turn completes. `npm run test:fallback` covers timeout, an illegal step, a forced timeout, and the no-stimulus skip.
-- The committed live report is `logs/eval_reports/g2_live_eval.json`. The November 27 run had no key. Three stimulus trials recorded `no_credentials`, cost $0, and the fallback still stepped east toward an ember, east toward a hammer, and west away from a spiked door. The silent trial did not call the model. That file is the fallback evidence. A fresh `npm run eval:stalker` is what shows Gemini choosing a step.
+- The committed live report is `logs/eval_reports/g2_live_eval.json`, generated November 27, 2026. `gemini-3.5-flash-lite` accepted three stimulus trials: step east toward an ember (727 ms), step east toward a hammer (675 ms), and step west away from a spiked door (770 ms). The silent trial did not call the model. p50 675 ms, p95 770 ms, estimated cost $0.00074. The failures list is empty for this run. An earlier no-key run is not in this file.
+- A non-ok model response returns the API status and a short detail. The playfield corner then reads FALLBACK plus that reason. A network failure reads as `network` rather than a blank `request_failed`. The key string is stripped before that text is logged or returned.
 
 The production team is two agents, not the eight skills proposed at G1. The lighter rule is the current one. The coverage map is `agent-team/coverage-map.md`.
 

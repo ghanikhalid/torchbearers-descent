@@ -52,27 +52,38 @@ export async function callModel(payload: BoundedPayload, signal: AbortSignal): P
   }
   const model = process.env.COURSE_MODEL?.trim() || DEFAULT_MODEL;
   const started = Date.now();
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-    {
-      method: "POST",
-      signal,
-      headers: {
-        "x-goog-api-key": key,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt() }] },
-        contents: [{ role: "user", parts: [{ text: JSON.stringify(payload) }] }],
-        generationConfig: {
-          maxOutputTokens: 256,
-          responseMimeType: "application/json",
-          responseSchema,
-          thinkingConfig: { thinkingLevel: "minimal" },
+  const redact = (value: string) => value.split(key).join("[redacted]");
+  let response: Response;
+  try {
+    response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        signal,
+        headers: {
+          "x-goog-api-key": key,
+          "Content-Type": "application/json",
         },
-      }),
-    },
-  );
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt() }] },
+          contents: [{ role: "user", parts: [{ text: JSON.stringify(payload) }] }],
+          generationConfig: {
+            maxOutputTokens: 256,
+            responseMimeType: "application/json",
+            responseSchema,
+            thinkingConfig: { thinkingLevel: "minimal" },
+          },
+        }),
+      },
+    );
+  } catch (error) {
+    if (signal.aborted) throw Object.assign(new Error("timeout"), { code: "timeout" });
+    const cause = error && typeof error === "object" && "cause" in error ? error.cause : undefined;
+    const causeCode =
+      cause && typeof cause === "object" && "code" in cause && typeof cause.code === "string" ? cause.code : "";
+    const message = causeCode || (error instanceof Error ? error.message : "network");
+    throw Object.assign(new Error(redact(message)), { code: causeCode ? `network:${causeCode}` : "network" });
+  }
   const raw = (await response.json()) as {
     error?: { message?: string; status?: string };
     candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
@@ -85,8 +96,9 @@ export async function callModel(payload: BoundedPayload, signal: AbortSignal): P
     modelVersion?: string;
   };
   if (!response.ok) {
-    const message = (raw.error?.message || "request_failed").split(key).join("[redacted]");
-    throw Object.assign(new Error(message), { code: "request_failed" });
+    const message = redact(raw.error?.message || "request_failed");
+    const status = raw.error?.status?.toLowerCase() || "request_failed";
+    throw Object.assign(new Error(message), { code: status });
   }
   const parts = raw.candidates?.[0]?.content?.parts ?? [];
   const text = parts
@@ -122,8 +134,11 @@ export async function handleStalkerRequest(body: string, signal: AbortSignal): P
     const result = await callModel(payload, signal);
     return { status: 200, json: result };
   } catch (error) {
-    const code = error && typeof error === "object" && "code" in error ? String(error.code) : "request_failed";
+    const code = error && typeof error === "object" && "code" in error && typeof error.code === "string" ? error.code : "request_failed";
     const status = code === "no_credentials" ? 503 : 502;
-    return { status, json: { error: code } };
+    const key = process.env.GEMINI_API_KEY ?? "";
+    const detail = (error instanceof Error ? error.message : String(error)).split(key).join("[redacted]").slice(0, 180);
+    console.error("[stalker]", code, detail);
+    return { status, json: { error: code, detail } };
   }
 }

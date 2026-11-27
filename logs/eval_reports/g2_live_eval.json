@@ -1,77 +1,64 @@
 {
   "build": "v0.2.0-g2",
   "config": "0.2.0-g2",
-  "model": "gpt-4o-mini",
-  "generated_at": "2026-11-27T15:19:59.846Z",
+  "model": "gemini-3.5-flash-lite",
+  "generated_at": "2026-11-27T18:05:47.750Z",
   "budget_usd": 0.05,
-  "total_estimated_cost_usd": 0,
+  "total_estimated_cost_usd": 0.00074,
   "trials": 4,
   "outcomes": {
-    "fallback": 3,
+    "model_accepted": 3,
     "model_not_called": 1
   },
-  "failures": [
-    {
-      "name": "ember_chase",
-      "failure": "no_credentials"
-    },
-    {
-      "name": "hammer_over_ember",
-      "failure": "no_credentials"
-    },
-    {
-      "name": "adjacent_spiked_door",
-      "failure": "no_credentials"
-    }
-  ],
+  "failures": [],
   "latency_ms": {
-    "p50": 0,
-    "p95": 1
+    "p50": 675,
+    "p95": 770
   },
   "trials_detail": [
     {
       "name": "ember_chase",
       "map": "proof",
       "model_called": true,
-      "outcome": "fallback",
-      "fallback_triggered": true,
-      "fallback_reason": "no_credentials",
+      "outcome": "model_accepted",
+      "fallback_triggered": false,
+      "fallback_reason": null,
       "stalker_action": "STEP_EAST",
       "validator_passed": true,
-      "latency_ms": 1,
-      "tokens_used": 0,
-      "estimated_cost_usd": 0,
-      "failure": "no_credentials",
+      "latency_ms": 727,
+      "tokens_used": 351,
+      "estimated_cost_usd": 0.00023730000000000002,
+      "failure": null,
       "note": "Ember three tiles east. A legal live action steps toward it. Fallback does the same if the call fails."
     },
     {
       "name": "hammer_over_ember",
       "map": "proof",
       "model_called": true,
-      "outcome": "fallback",
-      "fallback_triggered": true,
-      "fallback_reason": "no_credentials",
+      "outcome": "model_accepted",
+      "fallback_triggered": false,
+      "fallback_reason": null,
       "stalker_action": "STEP_EAST",
       "validator_passed": true,
-      "latency_ms": 0,
-      "tokens_used": 0,
-      "estimated_cost_usd": 0,
-      "failure": "no_credentials",
+      "latency_ms": 675,
+      "tokens_used": 376,
+      "estimated_cost_usd": 0.0002492,
+      "failure": null,
       "note": "The player is already east of the door and spikes it. An ember burns to the south. Hammer outranks the ember, so the step is east, and the exit stays open."
     },
     {
       "name": "adjacent_spiked_door",
       "map": "proof",
       "model_called": true,
-      "outcome": "fallback",
-      "fallback_triggered": true,
-      "fallback_reason": "no_credentials",
+      "outcome": "model_accepted",
+      "fallback_triggered": false,
+      "fallback_reason": null,
       "stalker_action": "STEP_WEST",
       "validator_passed": true,
-      "latency_ms": 0,
-      "tokens_used": 0,
-      "estimated_cost_usd": 0,
-      "failure": "no_credentials",
+      "latency_ms": 770,
+      "tokens_used": 361,
+      "estimated_cost_usd": 0.00025350000000000004,
+      "failure": null,
       "note": "The east door is spiked and the ember is west. The applied action must not be a step through the spike."
     },
     {

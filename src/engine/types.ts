@@ -98,6 +98,7 @@ export interface GameState {
   embers: Ember[];
   pickups: Pickup[];
   spiked: string[];
+  spikeHits: Record<string, number>;
   trail: { x: number; y: number }[];
   seen: string[];
   turn: number;

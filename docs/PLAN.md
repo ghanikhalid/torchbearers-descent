@@ -6,7 +6,7 @@ The G3 scope lock, the task list through Gold, the weekly PPP, and the updated R
 
 Risk ratings changed from the G1 profile because of evidence, not because the calendar moved:
 
-- Technology moves from High to Medium. `npm run test:fallback` aborts a hung call and still steps toward the ember. The November 27 live report shows three `no_credentials` failures at $0 with legal fallback steps, and one skipped call when nothing is in range. A stall no longer depends on an unbuilt filter. The live model itself is still unverified until a key is present, so the rating is not Low.
+- Technology moves from High to Medium. `npm run test:fallback` aborts a hung call and still steps toward the ember. The November 27 keyed report, `logs/eval_reports/g2_live_eval.json`, accepted three stimulus actions from `gemini-3.5-flash-lite` (p95 770 ms, cost $0.00074) and skipped the call when nothing was in range. A stall no longer depends on an unbuilt filter. The rating stays Medium because that is one short run, not the recording.
 - Genre / Mechanics stays High. No player outside the course has yet spent a spike. A developer walkthrough can win the proof corridor. That does not test the hypothesis.
 - Timeline stays Medium. Gold is December 5. The lock cuts rooms 7–9. If the December 2 Alpha check cannot show both a win and a capture on the six-room map, Gold ships the four-room proof floor.
 

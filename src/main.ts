@@ -45,9 +45,11 @@ async function decide(payload: unknown, signal: AbortSignal): Promise<ModelResul
     body: JSON.stringify(payload),
     signal,
   });
-  const json = (await response.json()) as ModelResult & { error?: string };
+  const json = (await response.json()) as ModelResult & { error?: string; detail?: string };
   if (!response.ok) {
-    throw Object.assign(new Error(json.error || "request_failed"), { code: json.error || "request_failed" });
+    const detail = json.detail && json.detail !== json.error ? json.detail : "";
+    const reason = detail ? `${json.error || "request_failed"}: ${detail}` : json.error || "request_failed";
+    throw Object.assign(new Error(reason), { code: reason });
   }
   return json;
 }
@@ -79,12 +81,12 @@ function titleScreen(): string {
     <h1>TORCHBEARER'S<br>DESCENT</h1>
     <p class="x">Ration torches and door spikes through a pitch-black crypt while something hunts you along the path you already cleared.</p>
     <div class="choices">
-      <button data-start="proof:LIVE_AGENT"><strong>LIVE STALKER</strong><span>Proof corridor. Four rooms. The hunter follows heat and hammer noise.</span></button>
-      <button class="static" data-start="proof:STATIC_BASELINE"><strong>STATIC SPAWNS</strong><span>The same corridor. The figure in the vestibule never moves.</span></button>
-      <button data-start="ossuary:LIVE_AGENT"><strong>OSSUARY — LIVE</strong><span>Six rooms. One spare torch and one spike off the shortest path.</span></button>
-      <button class="static" data-start="ossuary:STATIC_BASELINE"><strong>OSSUARY — STATIC</strong><span>Six rooms. Cleared halls stay safe.</span></button>
+      <button data-start="proof:LIVE_AGENT"><strong>LIVE STALKER</strong><span>The bent four-room floor. Gemini hunts your torch, your ember, and the clang of a spike. A spiked door holds for two hits, then breaks.</span></button>
+      <button class="static" data-start="proof:STATIC_BASELINE"><strong>STATIC SPAWNS</strong><span>The same bent floor. The creature never leaves its tile, so heat and hammer noise do nothing. This is the scripted baseline.</span></button>
+      <button data-start="ossuary:LIVE_AGENT"><strong>OSSUARY — LIVE</strong><span>Six rooms. A straight hall, plus a spare torch and a spare spike off to the side. Gemini hunts, and a door still breaks on the second thud.</span></button>
+      <button class="static" data-start="ossuary:STATIC_BASELINE"><strong>OSSUARY — STATIC</strong><span>The six-room floor with the hunter frozen. The side rooms still hold their pickups. Cleared ground stays safe.</span></button>
     </div>
-    <p class="help">Arrows or WASD move · . waits · R lights · E extinguishes · Space then a direction spikes · \` opens the trace</p>
+    ${controlsList()}
     <p class="build">Build v0.2.0-g2 · config 0.2.0-g2</p>
   </main>`;
 }
@@ -127,7 +129,7 @@ function playScreen(state: GameState): string {
         <div class="counter turn">TURN ${String(state.turn).padStart(2, "0")}</div>
       </div>
       <div>
-        <p class="hud-label">${esc(state.mode === "STATIC_BASELINE" ? "STATIC" : "LIVE")} · ${esc(state.buildVersion)}</p>
+        <p class="hud-label">${esc(callLabel(state))}</p>
         <p class="sense ${cue ? "" : "quiet"}">${esc(listening ? "The crypt listens..." : state.sense)}</p>
       </div>
     </header>
@@ -136,7 +138,7 @@ function playScreen(state: GameState): string {
         <div class="board ${side}" style="--cols:${state.width}">${cells.join("")}</div>
       </div>
       <p class="log">${esc(armed ? "CHOOSE A DIRECTION TO SPIKE" : state.message)}</p>
-      <p class="help">Arrows move · . wait · R light · E drop torch · Space+direction spike · \` trace</p>
+      ${controlsList()}
     </div>
     ${ended ? endCard(state) : ""}
   </div>`;
@@ -172,14 +174,11 @@ function cellHtml(state: GameState, x: number, y: number, visible: Set<string>):
   if (tile === "door") {
     if (state.spiked.includes(id)) {
       classes.push("spiked");
+      if ((state.spikeHits[id] ?? 0) > 0) classes.push("cracked");
       if (show) layers.push(sprite(7, 15));
     } else if (show) {
       layers.push(sprite(12, 0));
     }
-  }
-  if (show && tile === "floor") {
-    const prop = ambienceAt(x, y);
-    if (prop) layers.push(sprite(prop[0], prop[1]));
   }
   if (show && tile === "stairs") {
     layers.push(sprite(0, 18));
@@ -209,20 +208,24 @@ function sprite(column: number, row: number): string {
   return `<i class="sprite" style="--c:${column};--r:${row}"></i>`;
 }
 
-const AMBIENCE: [number, number][] = [
-  [34, 12],
-  [35, 12],
-  [33, 12],
-  [28, 11],
-  [0, 15],
-  [31, 11],
-  [10, 15],
-  [39, 12],
-];
+function controlsList(): string {
+  return `<ul class="controls">
+    <li><b>Move</b> Arrow keys or W A S D</li>
+    <li><b>Wait and listen</b> Period, or Q</li>
+    <li><b>Light a spare torch</b> R</li>
+    <li><b>Drop the torch as an ember</b> E. This spends it.</li>
+    <li><b>Spike the door you face</b> Space, then a direction</li>
+    <li><b>See if Gemini answered</b> Backtick. Enter leaves the end card.</li>
+  </ul>`;
+}
 
-function ambienceAt(x: number, y: number): [number, number] | null {
-  if ((x * 13 + y * 7) % 5 !== 0) return null;
-  return AMBIENCE[(x + y) % AMBIENCE.length];
+function callLabel(state: GameState): string {
+  if (state.mode === "STATIC_BASELINE") return `STATIC · ${state.buildVersion}`;
+  const trace = state.lastTrace;
+  if (!trace) return `LIVE · ${state.buildVersion}`;
+  if (trace.fallback_triggered) return `FALLBACK · ${trace.fallback_reason ?? "acoustic"}`;
+  if (trace.agent_raw_response) return "GEMINI · model chose this step";
+  return "QUIET · Gemini was not called";
 }
 
 function endCard(state: GameState): string {
