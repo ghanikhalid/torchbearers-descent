@@ -35,6 +35,21 @@ The proof floor is not a straight line. Seven steps east hit a wall. Go south th
 
 Put `GEMINI_API_KEY` in an untracked `.env` if you want the live call. See `.env.example`. The key is read by the dev server, not by the page. Without it, live modes still play, on the fallback. The November 27 report is `logs/eval_reports/g2_live_eval.json`: three accepted actions from `gemini-3.5-flash-lite`, one silent trial with no call, p95 770 ms, estimated cost $0.00074.
 
+## Reviewer setup
+
+Node 20. The live hunter does not run on GitHub Pages. That host has no game server and no API key, so it cannot call Gemini.
+
+```sh
+npm install
+cp .env.example .env
+```
+
+Write your own Gemini key on the `GEMINI_API_KEY` line. Leave that file uncommitted. Then `npm run dev` and open http://localhost:5173/.
+
+Choose **Live stalker** or **Ossuary — live** and take one step. The top-right label is the check: **GEMINI** if the model chose the step, **FALLBACK** plus a reason if it did not, **QUIET** if nothing was inside five tiles and no call was made. Backtick shows the raw response, model id, latency, and cost. The two static modes never call the model. With an empty key, the live modes still play, using the acoustic fallback.
+
+`npm run eval:stalker` repeats the four trials and rewrites `logs/eval_reports/g2_live_eval.json`. It reads the same `.env`.
+
 ## Check
 
 ```sh

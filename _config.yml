@@ -1,0 +1,9 @@
+# GitHub Pages runs Jekyll on this branch. The game is a Vite app, not a Jekyll site.
+# team/ is a template. Its date field is the placeholder DATE, which Jekyll cannot parse.
+# tests/fixtures/team/bad-yaml is invalid YAML on purpose, for the team-tool tests.
+# Skipping both lets the Pages build finish. The published files still do not run the game.
+exclude:
+  - tests
+  - team
+  - node_modules
+  - vendor
